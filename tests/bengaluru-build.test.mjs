@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { APP_PATHS, getAppScreen } from '../src/appRoutes.js'
 
 const html = (await readFile(new URL('../dist/panchang/bengaluru/index.html', import.meta.url), 'utf8')).replaceAll('<!-- -->', '')
 
@@ -45,7 +46,7 @@ test('public entry does not pull the personalised app or Firebase bundle', () =>
   assert.ok(!/\/assets\/main-/.test(html))
   assert.match(html, /\/assets\/entry-city-panchang-/)
   assert.doesNotMatch(html, /href="\/#settings"/)
-  assert.match(html, /href="\/#calendar"/)
+  assert.match(html, /href="\/calendar"/)
   assert.match(html, /href="\/learn\/panchang-basics#pancha-anga"/)
 })
 
@@ -69,7 +70,38 @@ test('all enabled city pages have local content, unique metadata, and correct sn
     assert.ok(config.rewrites.some(route => route.source === city.path && route.destination === city.path + '/index.html'))
     assert.ok(sitemap.includes('https://chandrapanchang.app' + city.path))
   }
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, PUBLIC_PANCHANG_CITIES.length + 2)
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, PUBLIC_PANCHANG_CITIES.length + 4)
   assert.ok(!sitemap.includes('/panchang/unknown'))
   assert.ok(robots.includes('Sitemap: https://chandrapanchang.app/sitemap.xml'))
+})
+
+test('each main menu route serves distinct indexable HTML and is linked from the other routes', async () => {
+  const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'))
+  const sitemap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8')
+  const robots = await readFile(new URL('../dist/robots.txt', import.meta.url), 'utf8')
+  const root = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8')
+  const content = {
+    panchang: /<h1>Daily Panchang<\/h1>[\s\S]*<dt>Tithi<\/dt>/,
+    calendar: /<h1>Hindu Calendar<\/h1>[\s\S]*<tbody><tr>/,
+    events: /<h1>Hindu Festivals, Vrats & Eclipses<\/h1>[\s\S]*<ul><li><time /,
+  }
+  const titles = new Set()
+  for (const [screen, path] of Object.entries(APP_PATHS)) {
+    const page = await readFile(new URL(`../dist${path}/index.html`, import.meta.url), 'utf8')
+    const canonical = `https://chandrapanchang.app${path}`
+    assert.equal(getAppScreen(path), screen)
+    assert.equal(getAppScreen(path + '/'), screen)
+    assert.match(page, content[screen])
+    assert.equal([...page.matchAll(/rel="canonical"/g)].length, 1)
+    assert.ok(page.includes(`rel="canonical" href="${canonical}"`))
+    titles.add(page.match(/<title>([^<]+)<\/title>/)[1])
+    assert.ok(sitemap.includes(`<loc>${canonical}</loc>`))
+    assert.ok(robots.split('\n').includes(`Allow: ${path}`))
+    assert.ok(config.rewrites.some(route => route.source === path && route.destination === `${path}/index.html`))
+    for (const target of Object.values(APP_PATHS)) assert.ok(page.includes(`href="${target}"`))
+    if (screen === 'panchang') assert.equal(root, page)
+  }
+  assert.equal(titles.size, Object.keys(APP_PATHS).length)
+  assert.ok(!sitemap.includes('<loc>https://chandrapanchang.app/</loc>'))
+  assert.equal(getAppScreen('/panchang/bengaluru'), undefined)
 })

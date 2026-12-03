@@ -11,6 +11,7 @@ import { ENABLE_SETTINGS, ENABLE_SUBSCRIPTIONS } from './featureFlags'
 import SubscribeSheet from './components/SubscribeSheet'
 import OfflineBanner from './components/OfflineBanner'
 import { trackPageView } from './analytics'
+import { APP_PATHS, getAppScreen } from './appRoutes'
 import { indianDateKey, indianDayFromPicker, pickerDateFromKey } from './civilDate.js'
 import PanchangIcon from './components/PanchangIcon.jsx'
 import EventsIcon from './components/EventsIcon.jsx'
@@ -24,10 +25,11 @@ const NAV_ITEMS = [
   { id: 'settings', label: 'Settings', Icon: SettingsIcon },
 ].filter(item => ENABLE_SETTINGS || item.id !== 'settings')
 const TAB_NAMES = { calendar: 'Calendar', events: 'Events', panchang: 'Panchang', settings: 'Settings', learn: 'Learn' }
+const tabHref = (tab) => APP_PATHS[tab] || `/#${tab}`
 
 // Feature flag — set to true to re-enable the subscription UI
 function App() {
-  const [screen, setScreen] = useState('panchang')
+  const [screen, setScreen] = useState(() => getAppScreen(window.location.pathname) || 'panchang')
   const [learnTarget, setLearnTarget] = useState(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [globalDate, setGlobalDate] = useState(() => pickerDateFromKey(indianDateKey()))
@@ -35,12 +37,17 @@ function App() {
   const [learnReturnContext, setLearnReturnContext] = useState(null)
   const [todayKey, setTodayKey] = useState(indianDateKey)
   const bellButtonRef = useRef(null)
+  const syncedUrl = useRef()
   const { settings } = useSettings()
   const { subscription } = useSubscription()
 
   useEffect(() => {
-    const syncFromHash = () => {
+    const syncFromLocation = () => {
+      if (syncedUrl.current === window.location.href) return
       const hash = window.location.hash.replace(/^#/, '')
+      const pathname = window.location.pathname
+      const pathScreen = getAppScreen(pathname) || 'panchang'
+      syncedUrl.current = window.location.href
       const eventLink = /^panchang\/(\d{4}-\d{2}-\d{2})\/([a-z0-9-]+)$/.exec(hash)
       setEventTarget(null)
       if (eventLink) {
@@ -55,20 +62,28 @@ function App() {
         }
       }
       if (hash === 'settings' && !ENABLE_SETTINGS) {
-        window.history.replaceState(null, '', window.location.pathname + window.location.search)
+        window.history.replaceState(null, '', APP_PATHS.panchang + window.location.search)
+        syncedUrl.current = window.location.href
         setScreen('panchang')
         trackPageView('Panchang')
         return
       }
-      if (['calendar', 'events', 'panchang', 'settings'].includes(hash)) {
-        setScreen(hash)
-        trackPageView(TAB_NAMES[hash])
+      const legacyTab = ['home', 'today'].includes(hash) ? 'panchang' : hash
+      if (Object.hasOwn(APP_PATHS, legacyTab)) {
+        window.history.replaceState(null, '', APP_PATHS[legacyTab] + window.location.search)
+        syncedUrl.current = window.location.href
+        setScreen(legacyTab)
+        trackPageView(TAB_NAMES[legacyTab])
         return
       }
-      if (!hash.startsWith('learn')) {
-        if (!['', 'home', 'today'].includes(hash)) return
-        setScreen('panchang')
-        trackPageView('Panchang')
+      if (hash === 'settings' && ENABLE_SETTINGS) {
+        setScreen('settings')
+        trackPageView('Settings')
+        return
+      }
+      if (hash !== 'learn' && !hash.startsWith('learn/')) {
+        setScreen(pathScreen)
+        trackPageView(TAB_NAMES[pathScreen])
         return
       }
       const [, target] = hash.split('/')
@@ -77,9 +92,13 @@ function App() {
       trackPageView('Learn')
     }
 
-    syncFromHash()
-    window.addEventListener('hashchange', syncFromHash)
-    return () => window.removeEventListener('hashchange', syncFromHash)
+    syncFromLocation()
+    window.addEventListener('popstate', syncFromLocation)
+    window.addEventListener('hashchange', syncFromLocation)
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation)
+      window.removeEventListener('hashchange', syncFromLocation)
+    }
   }, [])
 
   // Follow an open Today's page across midnight; deliberately selected dates stay put.
@@ -108,11 +127,22 @@ function App() {
     setEventTarget(null)
     if (tab !== 'learn') setLearnReturnContext(null)
     if (tab !== 'learn') {
-      const hash = tab === 'panchang' ? '' : `#${tab}`
-      if (window.location.hash !== hash) window.history.pushState(null, '', window.location.pathname + window.location.search + hash)
+      const destination = APP_PATHS[tab]
+        ? APP_PATHS[tab] + window.location.search
+        : '/' + window.location.search + `#${tab}`
+      if (window.location.pathname + window.location.search + window.location.hash !== destination) {
+        window.history.pushState(null, '', destination)
+      }
+      syncedUrl.current = window.location.href
     }
     window.scrollTo(0, 0)
     trackPageView(TAB_NAMES[tab])
+  }
+
+  const navigateFromLink = (event, tab) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    event.preventDefault()
+    navigate(tab)
   }
 
   // Calendar opens the same homepage at the selected date.
@@ -125,7 +155,8 @@ function App() {
     setGlobalDate(date)
     if (!eventTarget) return
     setEventTarget(null)
-    window.history.replaceState(null, '', window.location.pathname + window.location.search)
+    window.history.replaceState(null, '', APP_PATHS.panchang + window.location.search)
+    syncedUrl.current = window.location.href
   }
 
   const navigateToLearn = (target) => {
@@ -152,8 +183,10 @@ function App() {
     setLearnTarget(null)
     setLearnReturnContext(null)
     if (window.location.hash.startsWith('#learn')) {
-      const hash = returnScreen === 'panchang' ? '' : `#${returnScreen}`
-      window.history.replaceState(null, '', window.location.pathname + window.location.search + hash)
+      const path = APP_PATHS[returnScreen] || '/'
+      const hash = APP_PATHS[returnScreen] ? '' : `#${returnScreen}`
+      window.history.replaceState(null, '', path + window.location.search + hash)
+      syncedUrl.current = window.location.href
     }
 
     window.requestAnimationFrame(() => {
@@ -178,8 +211,9 @@ function App() {
       >
 
         {/* Logo — left */}
-        <button
-          onClick={() => navigate('panchang')}
+        <a
+          href={APP_PATHS.panchang}
+          onClick={event => navigateFromLink(event, 'panchang')}
           aria-label="Go to Panchang home"
           className="flex items-center gap-2 rounded-control transition-opacity active:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chandra-focus"
         >
@@ -189,14 +223,14 @@ function App() {
             className="w-8 h-8 rounded-icon"
           />
           <span className="text-lg font-bold tracking-wide text-chandra-gold">Chandra</span>
-        </button>
+        </a>
 
         <nav className="calendar-top-navigation" aria-label="Main navigation">
           {NAV_ITEMS.map(({ id, label, Icon }) => (
-            <button key={id} type="button" onClick={() => navigate(id)} aria-current={screen === id ? 'page' : undefined}>
+            <a key={id} href={tabHref(id)} onClick={event => navigateFromLink(event, id)} aria-current={screen === id ? 'page' : undefined}>
               <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
               <span>{label}</span>
-            </button>
+            </a>
           ))}
         </nav>
 
@@ -259,9 +293,10 @@ function App() {
         {...(sheetOpen ? { inert: '' } : {})}
       >
         {NAV_ITEMS.map(({ id, label, Icon }) => (
-          <button
+          <a
             key={id}
-            onClick={() => navigate(id)}
+            href={tabHref(id)}
+            onClick={event => navigateFromLink(event, id)}
             aria-current={screen === id ? 'page' : undefined}
             className={`flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-control px-3 py-1 transition-all ${
               screen === id
@@ -271,7 +306,7 @@ function App() {
           >
             <Icon size={22} aria-hidden="true" strokeWidth={1.75} />
             <span className="text-xs">{label}</span>
-          </button>
+          </a>
         ))}
       </nav>
 

@@ -3,15 +3,20 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { PUBLIC_PANCHANG_CITIES, getPublicPanchangCityFromPath } from './src/publicPanchangCities.js'
 import { LEARN_PATH, isPublicLearnPath } from './src/publicLearn.js'
+import { APP_PATHS, getAppScreen } from './src/appRoutes.js'
 
 // Vite's SPA fallback otherwise serves the homepage for this extensionless URL.
 // Keep development/preview aligned with the explicit Vercel rewrite.
 const publicPageRoutes = () => {
-  const configure = (server) => {
+  const configure = (server, preview) => {
     server.middlewares.use((req, res, next) => {
       const [pathname, query] = (req.url || '').split('?')
       const city = getPublicPanchangCityFromPath(pathname)
-      if (isPublicLearnPath(pathname)) {
+      const screen = getAppScreen(pathname)
+      if (screen && pathname.replace(/\/$/, '') === APP_PATHS[screen]) {
+        const entry = preview ? `${APP_PATHS[screen]}/index.html` : '/index.html'
+        req.url = entry + (query ? `?${query}` : '')
+      } else if (isPublicLearnPath(pathname)) {
         req.url = `${LEARN_PATH}/index.html${query ? `?${query}` : ''}`
       } else if (city) {
         req.url = `${city.path}/index.html${query ? `?${query}` : ''}`
@@ -23,7 +28,11 @@ const publicPageRoutes = () => {
       next()
     })
   }
-  return { name: 'chandra-public-routes', configureServer: configure, configurePreviewServer: configure }
+  return {
+    name: 'chandra-public-routes',
+    configureServer: server => configure(server, false),
+    configurePreviewServer: server => configure(server, true),
+  }
 }
 
 export default defineConfig({

@@ -1,8 +1,8 @@
 /* Shared responsive shell for Calendar and Day View; Calendar content stays scoped. */
 .calendar-top-navigation { display: none; }
 .app-bottom-navigation { padding-inline: 8px; }
-.app-bottom-navigation > button { flex: 1; min-width: 0; padding-inline: 4px; }
-.app-bottom-navigation > button > span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
+.app-bottom-navigation > a { flex: 1; min-width: 0; padding-inline: 4px; }
+.app-bottom-navigation > a > span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .calendar-datebar [aria-haspopup="dialog"] p { overflow-wrap: anywhere; }
 :is(.calendar-page, .events-page) .calendar-masthead { display: grid; flex-shrink: 0; gap: 6px; margin-bottom: 6px; }
 :is(.calendar-page, .events-page) .calendar-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
@@ -38,9 +38,9 @@
 @media (min-width: 768px) {
   .responsive-app-shell .app-topbar { height: 72px; padding-inline: max(24px, calc((100% - 952px) / 2)); gap: 16px; }
   .responsive-app-shell .calendar-top-navigation { display: flex; gap: 4px; margin-left: auto; }
-  .calendar-top-navigation button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 9px 10px; border-radius: var(--radius-control); color: var(--text-secondary); font-size: var(--type-control-size); }
-  .calendar-top-navigation button:hover { background: var(--bg-elevated); }
-  .calendar-top-navigation button[aria-current="page"] { background: rgb(221 187 106 / 10%); color: var(--gold); }
+  .calendar-top-navigation a { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 9px 10px; border-radius: var(--radius-control); color: var(--text-secondary); font-size: var(--type-control-size); }
+  .calendar-top-navigation a:hover { background: var(--bg-elevated); }
+  .calendar-top-navigation a[aria-current="page"] { background: rgb(221 187 106 / 10%); color: var(--gold); }
   .calendar-top-navigation svg { display: none; }
   .responsive-app-shell .app-bottom-navigation { display: none; }
   .responsive-app-shell #main-content { padding-top: 72px; padding-bottom: 0; }
@@ -61,7 +61,7 @@
 
 @media (min-width: 1024px) {
   .responsive-app-shell .app-topbar { padding-inline: max(30px, calc((100% - 940px) / 2)); gap: 24px; }
-  .calendar-top-navigation button { padding-inline: 13px; font-size: var(--type-control-size); }
+  .calendar-top-navigation a { padding-inline: 13px; font-size: var(--type-control-size); }
   .calendar-top-navigation svg { display: block; }
   .calendar-page { padding-inline: 30px; }
   .calendar-tithi-full { display: inline; }

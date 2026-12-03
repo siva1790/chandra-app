@@ -1,10 +1,11 @@
 import { precacheAndRoute, createHandlerBoundToURL } from 'workbox-precaching'
-import { NavigationRoute, registerRoute } from 'workbox-routing'
+import { registerRoute } from 'workbox-routing'
+import { getAppScreen } from './appRoutes.js'
 import { getPublicPanchangCityFromPath } from './publicPanchangCities.js'
 import { isPublicLearnPath } from './publicLearn.js'
 
 // ── Precache app shell (manifest injected by vite-plugin-pwa at build time) ──
-precacheAndRoute(self.__WB_MANIFEST)
+precacheAndRoute(self.__WB_MANIFEST, { directoryIndex: null })
 
 // Keep the public city page separate from the personalised app shell.
 // The network refreshes the HTML snapshot; cached HTML is an offline fallback.
@@ -27,10 +28,18 @@ registerRoute(
   },
 )
 
-// ── SPA fallback — only the root belongs to the existing app ──
-registerRoute(new NavigationRoute(createHandlerBoundToURL('index.html'), {
-  allowlist: [/^\/$/],
-}))
+// Try the route's own document online and use the shared app shell offline.
+const appShell = createHandlerBoundToURL('index.html')
+registerRoute(
+  ({ request, url, sameOrigin }) => sameOrigin && request.mode === 'navigate' && Boolean(getAppScreen(url.pathname)),
+  async (context) => {
+    try {
+      return await fetch(context.request)
+    } catch {
+      return appShell(context)
+    }
+  },
+)
 
 // ── Take control of existing clients immediately on update ──
 self.skipWaiting()
@@ -67,7 +76,7 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const targetUrl = event.notification.data?.url || '/'
   event.waitUntil(
-    clients
+    self.clients
       .matchAll({ type: 'window', includeUncontrolled: true })
       .then(windowClients => {
         const existing = windowClients.find(c =>
@@ -77,7 +86,7 @@ self.addEventListener('notificationclick', (event) => {
           existing.focus()
           return existing.navigate(targetUrl)
         }
-        return clients.openWindow(targetUrl)
+        return self.clients.openWindow(targetUrl)
       })
   )
 })

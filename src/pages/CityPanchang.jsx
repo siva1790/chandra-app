@@ -29,7 +29,7 @@ function eventDate(value) {
 function CityNavigation({ position }) {
   return <nav aria-label="Main navigation" className={`city-navigation city-${position}-navigation`}>
     {[
-      ['/', 'Panchang', PanchangIcon], ['/#calendar', 'Calendar', CalendarDays], ['/#events', 'Events', EventsIcon], ['/#settings', 'Settings', Settings],
+      ['/panchang', 'Panchang', PanchangIcon], ['/calendar', 'Calendar', CalendarDays], ['/events', 'Events', EventsIcon], ['/#settings', 'Settings', Settings],
     ].filter(([, label]) => ENABLE_SETTINGS || label !== 'Settings').map(([href, label, Icon]) => <a key={label} href={href} aria-current={label === 'Panchang' ? 'page' : undefined} className={`city-navigation-link ${label === 'Panchang' ? 'city-navigation-active' : ''}`}>
       <Icon size={22} strokeWidth={1.75} aria-hidden="true" /><span>{label}</span>
     </a>)}

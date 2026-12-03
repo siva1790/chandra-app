@@ -1,6 +1,18 @@
 {
   "rewrites": [
     {
+      "source": "/panchang",
+      "destination": "/panchang/index.html"
+    },
+    {
+      "source": "/calendar",
+      "destination": "/calendar/index.html"
+    },
+    {
+      "source": "/events",
+      "destination": "/events/index.html"
+    },
+    {
       "source": "/panchang/bengaluru",
       "destination": "/panchang/bengaluru/index.html"
     },
@@ -42,6 +54,36 @@
     }
   ],
   "redirects": [
+    {
+      "source": "/panchang/",
+      "destination": "/panchang",
+      "permanent": true
+    },
+    {
+      "source": "/panchang/index.html",
+      "destination": "/panchang",
+      "permanent": true
+    },
+    {
+      "source": "/calendar/",
+      "destination": "/calendar",
+      "permanent": true
+    },
+    {
+      "source": "/calendar/index.html",
+      "destination": "/calendar",
+      "permanent": true
+    },
+    {
+      "source": "/events/",
+      "destination": "/events",
+      "permanent": true
+    },
+    {
+      "source": "/events/index.html",
+      "destination": "/events",
+      "permanent": true
+    },
     {
       "source": "/panchang/bengaluru/",
       "destination": "/panchang/bengaluru",
