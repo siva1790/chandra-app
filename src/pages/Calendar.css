@@ -89,7 +89,7 @@
 .calendar-page .calendar-display-switch { display: flex; padding: 3px; gap: 2px; border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--bg-surface); }
 .calendar-page .calendar-display-switch button { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 8px; font-size: var(--type-control-size); font-weight: 600; border-radius: var(--radius-control); color: var(--text-secondary); }
 .calendar-page .calendar-display-switch button[aria-pressed="true"] { color: var(--gold); background: var(--bg-elevated); }
-.calendar-page .calendar-scroll-area { min-height: 0; overflow-y: auto; overscroll-behavior-y: contain; scrollbar-gutter: stable; scrollbar-color: var(--text-secondary) var(--bg-primary); scrollbar-width: thin; }
+.calendar-page .calendar-scroll-area { min-height: 0; overflow-y: auto; scrollbar-gutter: stable; scrollbar-color: var(--text-secondary) var(--bg-primary); scrollbar-width: thin; }
 .calendar-page .calendar-scroll-area:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .calendar-page .calendar-scroll-area::-webkit-scrollbar { width: 8px; }
 .calendar-page .calendar-scroll-area::-webkit-scrollbar-track { background: var(--bg-primary); }
@@ -121,7 +121,7 @@
 .calendar-page .calendar-list-day dd[data-lunar-phase] { color: var(--info); font-weight: 700; }
 .calendar-page .calendar-list-entries { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle); color: var(--gold); overflow-wrap: anywhere; }
 .calendar-page .calendar-footer { display: none; }
-.calendar-page.calendar-natural-scroll { height: auto; min-height: calc(100dvh - var(--calendar-top-height) - var(--calendar-nav-height)); padding-bottom: calc(var(--calendar-nav-height) + 16px); }
+.calendar-page.calendar-natural-scroll { height: auto; min-height: calc(100dvh - var(--calendar-top-height) - var(--calendar-nav-height)); }
 .calendar-page.calendar-natural-scroll .calendar-scroll-area { overflow: visible; }
 @media (max-width: 359px) {
   .calendar-page .calendar-list-anga { grid-template-columns: repeat(2, minmax(0, 1fr)); }

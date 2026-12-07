@@ -7,6 +7,7 @@ import { formatRegionalMonth, getCalendarDay, phaseLabel } from '../calendarDay.
 import { useSettings } from '../SettingsContext'
 import DateStrip from '../components/DateStrip'
 import CalendarDaySummary from '../components/CalendarDaySummary.jsx'
+import CalendarDownloads from '../components/CalendarDownloads.jsx'
 import CalendarMasthead from '../components/CalendarMasthead.jsx'
 import Card from '../components/ui/Card'
 import { Calendar as CalendarIcon, List } from 'lucide-react'
@@ -224,6 +225,7 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
   }
 
   return (
+    <>
     <div ref={pageRef} className="calendar-page px-4 py-8 max-w-md mx-auto">
 
       <CalendarMasthead title="Calendar" subtitle="Hindu Panchang & festival calendar" city={settings.city} />
@@ -387,6 +389,8 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
       <CalendarDaySummary day={active ? selectedDay : null} settings={settings} triggerRef={dayTriggerRef}
         onClose={closeModal} onSelectDate={onSelectDate} />
     </div>
+    <CalendarDownloads viewedDate={currentDate} settings={settings} />
+    </>
   )
 }
 

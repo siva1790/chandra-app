@@ -91,7 +91,7 @@ function isTamilDeepavali(date, snapshot, location) {
 
 export function getRegionalFestivals(date, snapshot, location, tradition, regionalMonth) {
   const options = { ...location, tithiNumber: snapshot.tithi.adjustedNumber, paksha: snapshot.tithi.paksha }
-  if (!Object.hasOwn(CALENDAR_TRADITIONS, tradition)) return getFestivalsForDate(date, { ...options, includeObservances: false })
+  if (!Object.hasOwn(CALENDAR_TRADITIONS, tradition)) return getFestivalsForDate(date, { ...options, calendarSystem: location.calendarSystem, includeObservances: false })
   const regionalFestivals = getRegionalLunarFestivals(date, snapshot, location, tradition)
     .map(({ id, name }) => major(id, name))
 

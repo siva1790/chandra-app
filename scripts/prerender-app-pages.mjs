@@ -6,6 +6,7 @@ import { formatIndiaTime, getCityPanchang } from '../src/cityPanchang.js'
 import { indianDateKey, indianDayFromPicker, pickerDateFromKey } from '../src/civilDate.js'
 import { LEARN_PATH } from '../src/publicLearn.js'
 import { getPublicPanchangCity } from '../src/publicPanchangCities.js'
+import { CALENDAR_DOWNLOAD_ANCHOR, CALENDAR_DOWNLOAD_DESCRIPTION, CALENDAR_DOWNLOAD_TITLE, standardCalendarPath } from '../src/calendarDownloads.js'
 
 const site = 'https://chandrapanchang.app'
 const pages = {
@@ -15,9 +16,9 @@ const pages = {
     description: 'Check Tithi, Nakshatra, Yoga, Karana, sunrise, moonrise and Rahu Kaal in IST for your Indian city.',
   },
   calendar: {
-    title: 'Hindu Calendar, Daily Tithi & Regional Months | Chandra',
+    title: '2027 Calendar Free Download & Daily Hindu Panchang | Chandra',
     heading: 'Hindu Calendar',
-    description: 'Browse daily Tithis and Hindu month dates. Explore Tamil Solar, Telugu Amavasyant and Ujjain Purnimant calendars.',
+    description: CALENDAR_DOWNLOAD_DESCRIPTION,
   },
   events: {
     title: 'Hindu Festivals, Vrats & Eclipses | Chandra Events',
@@ -59,6 +60,20 @@ function renderCalendar(days, month, settings) {
     }).join('')}</tbody></table>`
 }
 
+function renderCalendarDownloads() {
+  const languages = [['ta', 'Tamil Solar'], ['te', 'Telugu Amavasyant'], ['hi', 'Hindi Purnimant']]
+  const links = languages.map(([language, name]) => {
+    const light = standardCalendarPath(language, 'light')
+    const dark = standardCalendarPath(language, 'dark')
+    return `<li>${name} · <a href="${light}" download>Light PDF</a> · <a href="${dark}" download>Dark PDF</a></li>`
+  }).join('')
+  return `<section id="${CALENDAR_DOWNLOAD_ANCHOR}" aria-labelledby="calendar-download-title">
+    <h2 id="calendar-download-title">${CALENDAR_DOWNLOAD_TITLE}</h2>
+    <p>${CALENDAR_DOWNLOAD_DESCRIPTION}</p>
+    <ul>${links}</ul>
+  </section>`
+}
+
 function renderEvents(days, month, settings) {
   const entries = days.flatMap(date => getCalendarEvents(date, settings))
   return `<h2>${escape(month)} · Bengaluru</h2>
@@ -94,7 +109,7 @@ export async function prerenderAppPages(dateKey) {
   const settings = { ...getPublicPanchangCity('bengaluru'), calendarSystem: 'Amavasyant', calendarTradition: null }
   const snapshots = {
     panchang: renderPanchang(dateKey),
-    calendar: renderCalendar(days, month, settings),
+    calendar: renderCalendar(days, month, settings) + renderCalendarDownloads(),
     events: renderEvents(days, month, settings),
   }
   for (const [screen, path] of Object.entries(APP_PATHS)) {

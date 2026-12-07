@@ -1,0 +1,118 @@
+.calendar-downloads { max-width: 1000px; margin-inline: auto; padding: 0 12px 104px; scroll-margin-top: 80px; }
+.calendar-download-inner { display: grid; gap: 20px; border-top: 1px solid var(--border-default); padding-top: 20px; }
+.calendar-download-inner > * { min-width: 0; }
+.calendar-download-intro { display: flex; align-items: flex-start; gap: 10px; }
+.calendar-download-icon {
+  display: grid; place-items: center; flex: none; width: 36px; height: 36px;
+  border-radius: var(--radius-icon); background: var(--bg-elevated); color: var(--gold);
+}
+.calendar-download-intro h2 { font-size: var(--type-card-size); line-height: var(--type-card-line); font-weight: 700; }
+.calendar-download-intro p { margin-top: 4px; max-width: 58ch; color: var(--text-secondary); }
+.calendar-download-form {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px;
+  margin: 16px 0 0; padding: 0; border: 0; min-width: 0;
+}
+.calendar-download-field { display: grid; gap: 5px; min-width: 0; align-content: end; }
+.calendar-download-field > span, .calendar-download-toggle legend {
+  color: var(--text-secondary); font-size: var(--type-meta-size); line-height: var(--type-meta-line); font-weight: 600;
+}
+.calendar-download-field select, .calendar-download-share-message textarea {
+  min-height: 44px; width: 100%; padding-inline: 8px; border: 1px solid var(--border-default);
+  border-radius: var(--radius-control); background: var(--bg-surface); color: var(--text-primary);
+  font-size: var(--type-input-size); color-scheme: dark;
+}
+.calendar-download-toggle { min-width: 0; padding: 0; border: 0; }
+.calendar-download-toggle legend { padding: 0; margin: 0 0 5px; }
+.calendar-download-toggle > div {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; padding: 3px;
+  border: 1px solid var(--border-default); border-radius: var(--radius-control); background: var(--bg-surface);
+}
+.calendar-download-toggle label { display: grid; min-width: 0; position: relative; }
+.calendar-download-toggle input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.calendar-download-toggle label span {
+  display: grid; place-items: center; min-height: 36px; padding-inline: 2px; text-align: center;
+  border-radius: var(--radius-control); color: var(--text-secondary); font-size: var(--type-control-size);
+}
+.calendar-download-toggle input:checked + span { color: var(--gold); background: var(--bg-elevated); font-weight: 600; }
+.calendar-download-toggle input:focus-visible + span { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 2px; }
+.calendar-download-standard {
+  display: flex; grid-column: 1 / -1; align-items: start; gap: 8px; padding: 10px 12px;
+  border-radius: var(--radius-inset); background: var(--bg-elevated); color: var(--text-secondary);
+  font-size: var(--type-support-size);
+}
+.calendar-download-standard svg { flex: none; color: var(--gold); margin-top: 2px; }
+.calendar-download-standard strong { display: block; color: var(--text-primary); }
+.calendar-download-actions {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: end; gap: 10px;
+  padding-top: 12px; border-top: 1px solid var(--border-subtle); margin-top: 2px;
+}
+.calendar-download-month-field { flex-basis: 100%; }
+.calendar-download-actions .calendar-download-primary { margin-inline-start: auto; }
+.calendar-download-share-message { margin-top: 12px; }
+.calendar-download-share-message textarea { padding-block: 8px; resize: vertical; }
+.calendar-download-button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; gap: 7px;
+  padding: 6px 10px; text-align: center; border-radius: var(--radius-control); border: 1px solid var(--border-default);
+  background: var(--bg-surface); color: var(--gold); font-size: var(--type-control-size); font-weight: 600;
+}
+.calendar-download-button svg { flex: none; }
+.calendar-download-button:not(:disabled):hover { background: var(--bg-elevated); }
+.calendar-download-primary { background: var(--gold); color: var(--bg-primary); border-color: var(--gold); }
+.calendar-download-primary:not(:disabled):hover { background: color-mix(in srgb, var(--gold) 85%, var(--text-primary)); }
+.calendar-download-button:disabled { opacity: .65; cursor: not-allowed; }
+.calendar-download-status { margin-top: 8px; font-size: var(--type-support-size); color: var(--text-secondary); }
+.calendar-download-status:empty { margin: 0; }
+.calendar-download-preview {
+  display: grid; grid-template-columns: minmax(0, 1fr); align-items: center;
+  gap: 8px 12px; padding-top: 12px; border-top: 1px solid var(--border-subtle);
+}
+.calendar-download-preview-heading {
+  grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 44px;
+  color: var(--text-secondary); font-size: var(--type-meta-size); font-weight: 600;
+}
+.calendar-download-preview-nav { display: flex; align-items: center; gap: 6px; }
+.calendar-download-preview-nav span { min-width: 6ch; text-align: center; }
+.calendar-download-preview-nav button {
+  display: grid; place-items: center; width: 44px; height: 44px;
+  border: 1px solid var(--border-default); border-radius: var(--radius-icon);
+  background: var(--bg-surface); color: var(--gold);
+}
+.calendar-download-preview-nav button:disabled { opacity: .45; }
+.calendar-download-preview-message {
+  display: grid; place-content: center; justify-items: center; gap: 8px;
+  aspect-ratio: 297 / 210; padding: 12px; text-align: center;
+  border: 1px solid var(--border-default); border-radius: var(--radius-icon);
+  background: var(--bg-surface); color: var(--text-secondary); font-size: var(--type-support-size);
+}
+.calendar-download-pdf-page { position: relative; min-width: 0; }
+.calendar-download-pdf-page canvas:not([hidden]) { display: block; width: 100%; height: auto; }
+.calendar-download-pdf-link { position: absolute; padding: 0; }
+.calendar-download-pdf-link:hover { box-shadow: inset 0 0 0 2px var(--gold); }
+.calendar-download-pdf-link:focus-visible { outline: var(--focus-ring-width) solid var(--focus-ring); outline-offset: 1px; }
+.calendar-download-preview-details { display: grid; gap: 2px; color: var(--text-secondary); font-size: var(--type-meta-size); }
+.calendar-download-preview-details strong { color: var(--text-primary); overflow-wrap: anywhere; }
+
+@media (max-width: 370px) {
+  .calendar-download-form { gap: 9px 6px; }
+  .calendar-download-icon { display: none; }
+}
+@media (max-width: 440px) {
+  .calendar-download-location-field { grid-column: 1 / -1; }
+  .calendar-download-toggle :is([name="calendar-pdf-range"], [name="calendar-pdf-format"]) + span {
+    min-height: 3em; line-height: 1.5;
+  }
+}
+@media (min-width: 900px) {
+  .calendar-download-actions:has(select) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
+}
+@media (min-width: 768px) {
+  .calendar-downloads { padding: 0 24px 32px; }
+  .calendar-download-inner { grid-template-columns: minmax(0, 1fr) minmax(200px, .50fr); gap: 24px; }
+  .calendar-download-preview {
+    display: flex; flex-direction: column; align-items: stretch;
+    border-top: 0; border-left: 1px solid var(--border-subtle); padding: 0 0 0 20px; gap: 10px;
+  }
+}
+@media (min-width: 1024px) {
+  .calendar-downloads { padding-inline: 30px; }
+}

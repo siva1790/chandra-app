@@ -65,6 +65,7 @@ export default defineConfig({
       injectManifest: {
         // Only precache the app shell
         globPatterns: ['index.html', 'radius-tokens.css', 'typography-tokens.css', 'assets/**/*.{js,css}'],
+        globIgnores: ['assets/CalendarPdfPage-*.js'],
       },
       devOptions: {
         enabled: true,

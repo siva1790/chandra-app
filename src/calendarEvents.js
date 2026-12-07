@@ -216,7 +216,7 @@ function getObservances(day, snapshot, location, tradition) {
 export function getCalendarEvents(date, settings, snapshot, month) {
   const day = indianDayFromPicker(date)
   const dateKey = indianDateKey(day)
-  const location = { lat: settings.lat, lon: settings.lon, utcOffsetMinutes: INDIA_OFFSET_MINUTES }
+  const location = { lat: settings.lat, lon: settings.lon, utcOffsetMinutes: INDIA_OFFSET_MINUTES, calendarSystem: settings.calendarSystem }
   const tradition = Object.hasOwn(CALENDAR_TRADITIONS, settings.calendarTradition) ? settings.calendarTradition : ''
   const anga = snapshot ?? getPanchaAngaAtSunrise(day, location)
   const regionalMonth = month ?? (tradition === 'tamil' ? getRegionalMonth(day, anga, location, tradition) : null)
