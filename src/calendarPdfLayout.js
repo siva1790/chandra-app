@@ -16,15 +16,15 @@ export const PDF_COLORS = {
     paper: '#0B1020', panel: '#151B2F', day: '#1D263C', weekend: '#182036', empty: '#101728',
     text: '#F5F7FA', muted: '#B5BDD1', line: '#3C4762', gold: '#DDBB6A', tint: '#373044',
     borderGold: '#CDA955', blue: '#77B9F1', red: '#EE8585', green: '#80D0AE',
-    qr: '#EBC979', note: '#101728', noteText: '#F5F7FA', noteLine: '#3C4762',
+    qr: '#EBC979', note: '#E2EFFA', noteText: '#1D2639', noteLine: '#AFC8E0',
   },
 }
 
 const phases = ['amavasya', 'purnima']
 const eventKinds = ['festival', 'event', 'eclipse']
 
-export function calendarPdfLayout(surface, { months, page, pageCount, locale, edition, theme, qr, showSolarDay, noteColors, format = 'print' }) {
-  const c = { ...PDF_COLORS[theme], ...noteColors }
+export function calendarPdfLayout(surface, { months, page, pageCount, locale, edition, theme, qr, showSolarDay, format = 'print' }) {
+  const c = PDF_COLORS[theme]
   const W = A4_WIDTH
   const H = A4_HEIGHT
   const print = format === 'print'
@@ -123,7 +123,7 @@ export function calendarPdfLayout(surface, { months, page, pageCount, locale, ed
     footer()
     text(locale.sunrise, 30, 533, 9, c.muted)
     text(locale.eclipseNote, 30, 553, 8.6, c.muted, 'left', false, 420)
-    notes(466, 512, 220)
+    if (print) notes(466, 512, 220)
   }
 
   function monthly(month) {
@@ -169,7 +169,7 @@ export function calendarPdfLayout(surface, { months, page, pageCount, locale, ed
       text(locale.event(event), 608, y, 9.5, event.kind === 'festival' ? c.gold : event.kind === 'eclipse' ? c.red : c.muted, 'left', event.kind === 'festival', W - 651)
       if (entries[index + 1] && entries[index + 1].day !== event.day) rule(579, y + 4.1, W - 43)
     }
-    notes(579, 420, W - 622)
+    if (print) notes(579, 420, W - 622)
     footer()
     text(locale.sunrise, 30, 527, 9.2, c.muted, 'left', false, 125)
     text(locale.pakshaLegend, 165, 527, 9.2, c.muted, 'left', false, 170)

@@ -14,6 +14,9 @@ import pymupdf as pdf
 DOWNLOADS = Path("public/downloads/calendar-2027")
 SHIFT = 26
 WEBSITE = "https://chandrapanchang.app/"
+NOTES_FILL = (226 / 255, 239 / 255, 250 / 255)
+NOTES_INK = (29 / 255, 38 / 255, 57 / 255)
+NOTES_RULE = (175 / 255, 200 / 255, 224 / 255)
 PROMPTS = {
     "Bengaluru": "Select a month to open its calendar.",
     "Tamil": "நாட்காட்டியைத் திறக்க ஒரு மாதத்தைத் தேர்ந்தெடுக்கவும்.",
@@ -41,6 +44,45 @@ def month_tiles(page):
 
 def shifted(rect, dy):
     return pdf.Rect(rect.x0, rect.y0 + dy, rect.x1, rect.y1 + dy)
+
+
+def notes_panel(page):
+    # All approved editions share the same physical notes dimensions.
+    panels = [
+        path for path in page.get_drawings()
+        if path["fill"] is not None and 202 < path["rect"].width < 205 and 56 < path["rect"].height < 59
+    ]
+    if len(panels) != 1:
+        raise ValueError(f"Expected one print notes panel on page {page.number + 1}")
+    return panels[0]
+
+
+def clear_notes_panel(page, rect):
+    # The cover uses the paper color and month pages use the events panel color.
+    x, y = int(rect.x0) - 4, int((rect.y0 + rect.y1) / 2)
+    background = page.get_pixmap(clip=pdf.Rect(x, y, x + 1, y + 1)).pixel(0, 0)
+    area = rect + (-2, -2, 2, 2)
+    page.add_redact_annot(area, fill=False, cross_out=False)
+    page.apply_redactions(
+        images=pdf.PDF_REDACT_IMAGE_NONE,
+        graphics=pdf.PDF_REDACT_LINE_ART_REMOVE_IF_COVERED,
+        text=pdf.PDF_REDACT_TEXT_REMOVE,
+    )
+    page.draw_rect(area, color=None, fill=tuple(channel / 255 for channel in background))
+
+
+def lighten_english_notes(page, panel):
+    if all(abs(actual - expected) < 0.002 for actual, expected in zip(panel["fill"], NOTES_FILL)):
+        return False
+    rect = panel["rect"]
+    clear_notes_panel(page, rect)
+    page.draw_rect(rect, color=NOTES_RULE, fill=NOTES_FILL, width=0.8, radius=8.325 / rect.height)
+    x, end = rect.x0 + 8.325, rect.x1 - 8.325
+    page.insert_text((x, rect.y0 + 12.95), "Notes", fontname="hebo", fontsize=9.25, color=NOTES_INK)
+    for offset in (23.125, 36.075, 49.025):
+        y = rect.y0 + offset
+        page.draw_line((x, y), (end, y), color=NOTES_RULE, width=0.5)
+    return True
 
 
 def add_navigation_hint(page, prompt, dark, font_dir):
@@ -71,7 +113,11 @@ def build_formats(path, font_dir):
         previous = pdf.open(digital) if digital.is_file() else None
         try:
             links = []
+            print_changed = bool(doc.get_toc())
             for index, page in enumerate(doc):
+                print_changed |= bool(page.get_links())
+                if edition == "Bengaluru" and dark:
+                    print_changed |= lighten_english_notes(page, notes_panel(page))
                 existing = [link for link in page.get_links() if link["kind"] == pdf.LINK_URI]
                 if not existing and previous:
                     existing = [
@@ -90,8 +136,9 @@ def build_formats(path, font_dir):
             # Print retains the artwork, including the scannable QR, without
             # any PDF link annotations or bookmarks.
             doc.set_toc([])
-            print_bytes = doc.tobytes(garbage=4, deflate=True)
+            print_bytes = doc.tobytes(garbage=4, deflate=True) if print_changed else None
             for index, page in enumerate(doc):
+                clear_notes_panel(page, notes_panel(page)["rect"])
                 page.add_redact_annot((290, 13, 552, 36), fill=False, cross_out=False)
                 page.apply_redactions(
                     images=pdf.PDF_REDACT_IMAGE_NONE,
@@ -127,7 +174,8 @@ def build_formats(path, font_dir):
                 previous.close()
 
     digital.write_bytes(digital_bytes)
-    path.write_bytes(print_bytes)
+    if print_bytes is not None:
+        path.write_bytes(print_bytes)
 
 
 def main():

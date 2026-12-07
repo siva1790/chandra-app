@@ -186,11 +186,10 @@ for (const theme of ['light', 'dark']) {
   const ctx = canvas.getContext('2d')
   const surface = canvasSurface(ctx, images, theme)
   const edition = 'हिंदी · पूर्णिमांत पंचांग · IST'
-  const noteColors = theme === 'dark' ? { note: '#E2EFFA', noteText: '#1D2639', noteLine: '#AFC8E0' } : undefined
   for (let page = 1; page <= 13; page++) {
     if (page > 1) ctx.addPage(A4_WIDTH, A4_HEIGHT)
     ctx.textDrawingMode = 'glyph'
-    calendarPdfLayout(surface, { months, page, pageCount: 13, locale: hindi, edition, theme, qr, noteColors })
+    calendarPdfLayout(surface, { months, page, pageCount: 13, locale: hindi, edition, theme, qr })
   }
   const filename = 'Chandra-Panchang-2027-Hindi-Purnimant' + (theme === 'dark' ? '-Dark' : '') + '.pdf'
   const document = await PDFDocument.load(canvas.toBuffer('application/pdf', { title: hindi.yearTitle + ' | ' + edition, author: 'Chandra Panchang' }))
