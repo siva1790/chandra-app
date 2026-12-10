@@ -106,9 +106,19 @@ test('each main menu route contains a distinct snapshot and links to the other r
   assert.equal(getAppScreen('/panchang/bengaluru'), undefined)
 })
 
-test('the homepage has an empty React root, a dark background and a JavaScript-disabled snapshot', async () => {
-  const page = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8')
-  assert.match(page, /<style>html \{ background-color: #0B1020; \}<\/style>/)
-  const body = page.match(/<body>\s*([\s\S]*?)\s*<\/body>/)[1]
-  assert.match(body, /^<div id="root"><\/div>\s*<noscript><main[\s\S]*<dt>Tithi<\/dt>[\s\S]*<\/main><\/noscript>$/)
+test('each app page has a dark background and shows its snapshot only with JavaScript disabled', async () => {
+  const snapshots = {
+    '/': /<dt>Tithi<\/dt>/,
+    [APP_PATHS.panchang]: /<dt>Tithi<\/dt>/,
+    [APP_PATHS.calendar]: /<tbody><tr>[\s\S]*<a href="\/downloads\/calendar-2027\//,
+    [APP_PATHS.events]: /<ul><li><time /,
+  }
+  for (const [path, content] of Object.entries(snapshots)) {
+    const page = await readFile(new URL(`../dist${path === '/' ? '' : path}/index.html`, import.meta.url), 'utf8')
+    assert.match(page, /<style>html \{ background-color: #0B1020; \}<\/style>/)
+    const body = page.match(/<body>\s*([\s\S]*?)\s*<\/body>/)[1]
+    const fallback = body.match(/^<div id="root"><\/div>\s*<noscript>(<main[\s\S]*<\/main>)<\/noscript>$/)
+    assert.ok(fallback, `${path} should have an empty React root and a noscript fallback`)
+    assert.match(fallback[1], content)
+  }
 })

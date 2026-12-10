@@ -81,7 +81,7 @@ function renderEvents(days, month, settings) {
     <ul>${entries.map(event => `<li>${time(event.dateKey, event.dateKey)} · ${escape(event.name)}</li>`).join('')}</ul>`
 }
 
-function renderPage(screen, body, fallbackNotice) {
+function renderSnapshot(screen, body) {
   const menu = [
     ['panchang', 'Panchang'],
     ['calendar', 'Calendar'],
@@ -93,7 +93,7 @@ function renderPage(screen, body, fallbackNotice) {
     <nav aria-label="Main navigation">${menu} · <a href="${LEARN_PATH}">Learn Panchang basics</a></nav>
     <h1>${pages[screen].heading}</h1>
     ${body}
-    ${fallbackNotice}
+    <p>This is a build-time snapshot. Enable JavaScript to update the date or change the city and calendar tradition.</p>
   </main>`
 }
 
@@ -112,20 +112,17 @@ export async function prerenderAppPages(dateKey) {
     calendar: renderCalendar(days, month, settings) + renderCalendarDownloads(),
     events: renderEvents(days, month, settings),
   }
-  const notice = '<p>This is a build-time snapshot. Enable JavaScript to update the date or change the city and calendar tradition.</p>'
   for (const [screen, path] of Object.entries(APP_PATHS)) {
     const { title, description } = pages[screen]
     const url = site + path
-    const snapshot = screen === 'panchang'
-      ? `<div id="root"></div>\n    <noscript>${renderPage(screen, snapshots[screen], notice)}</noscript>`
-      : `<div id="root">${renderPage(screen, snapshots[screen], `<noscript>${notice}</noscript>`)}</div>`
+    const snapshot = renderSnapshot(screen, snapshots[screen])
     const html = template
       .replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
       .replace(/(rel="canonical" href=")[^"]*/, `$1${url}`)
       .replace(/(property="og:url" content=")[^"]*/, `$1${url}`)
       .replace(/((?:property="og:title"|name="twitter:title") content=")[^"]*/g, `$1${escape(title)}`)
       .replace(/((?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, `$1${escape(description)}`)
-      .replace('<div id="root"></div>', () => snapshot)
+      .replace('<div id="root"></div>', () => `<div id="root"></div>\n    <noscript>${snapshot}</noscript>`)
     const directory = new URL(`../dist${path}/`, import.meta.url)
     await mkdir(directory, { recursive: true })
     await writeFile(new URL('index.html', directory), html)

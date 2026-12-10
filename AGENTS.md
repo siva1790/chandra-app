@@ -352,6 +352,7 @@ are in the design system. Public city/Learn URLs and sitemap entries are retaine
 
 | Date Fixed | Issue | File(s) Changed |
 |---|---|---|
+| 2026-12 | Calendar and Events use the same dark loading screen as Panchang. Their monthly snapshots and Calendar PDF links remain available with JavaScript disabled. | `scripts/prerender-app-pages.mjs`, `tests/bengaluru-build.test.mjs` |
 | 2026-12 | The homepage and `/panchang` display Chandra’s dark background until React mounts. The build-time Panchang snapshot remains available when JavaScript is disabled. | `index.html`, `scripts/prerender-app-pages.mjs`, `tests/bengaluru-build.test.mjs` |
 | 2026-11 | Events adds one Gregorian month of festivals, vrats and eclipses. Calendar, its date summary and Panchang highlights use the same display-tradition records. Festival and vrat entries can share a date, local sunset determines Pradosh, and Smarta Ekadashi accounts for skipped or repeated tithis. | `src/calendarEvents.js`, `src/pages/Events.jsx`, `src/pages/Calendar.jsx`, `src/pages/Panchang.jsx`, `tests/shared-panchang.test.mjs` |
 | 2026-11 | Calendar day summaries show tithi end times in IST from one local sunrise to the next, including tithis that occur entirely between sunrises and end times after midnight. Grid and List retain the sunrise label. Every supported city is covered by regression tests for the November and December sequences. | `src/pages/Calendar.jsx`, `src/pages/Calendar.css`, `src/panchangCalculations.js`, `tests/shared-panchang.test.mjs` |
