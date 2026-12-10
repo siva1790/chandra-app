@@ -75,7 +75,7 @@ test('all enabled city pages have local content, unique metadata, and correct sn
   assert.ok(robots.includes('Sitemap: https://chandrapanchang.app/sitemap.xml'))
 })
 
-test('each main menu route serves distinct indexable HTML and is linked from the other routes', async () => {
+test('each main menu route contains a distinct snapshot and links to the other routes', async () => {
   const config = JSON.parse(await readFile(new URL('../vercel.json', import.meta.url), 'utf8'))
   const sitemap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8')
   const robots = await readFile(new URL('../dist/robots.txt', import.meta.url), 'utf8')
@@ -104,4 +104,11 @@ test('each main menu route serves distinct indexable HTML and is linked from the
   assert.equal(titles.size, Object.keys(APP_PATHS).length)
   assert.ok(!sitemap.includes('<loc>https://chandrapanchang.app/</loc>'))
   assert.equal(getAppScreen('/panchang/bengaluru'), undefined)
+})
+
+test('the homepage has an empty React root, a dark background and a JavaScript-disabled snapshot', async () => {
+  const page = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8')
+  assert.match(page, /<style>html \{ background-color: #0B1020; \}<\/style>/)
+  const body = page.match(/<body>\s*([\s\S]*?)\s*<\/body>/)[1]
+  assert.match(body, /^<div id="root"><\/div>\s*<noscript><main[\s\S]*<dt>Tithi<\/dt>[\s\S]*<\/main><\/noscript>$/)
 })
