@@ -83,7 +83,7 @@
 .muhurat-field { display: grid; gap: 4px; min-width: 0; }
 .muhurat-field.muhurat-calendar-type { gap: var(--space-sm); }
 .muhurat-field .muhurat-control { width: 100%; min-width: 0; font-weight: 400; }
-.muhurat-toolbar, .muhurat-view {
+.muhurat-toolbar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -118,32 +118,20 @@
   padding: 6px 12px;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-control);
-  background: var(--bg-elevated);
+  background-color: var(--bg-elevated);
   color: var(--text-primary);
   font-size: var(--type-control-size);
   color-scheme: dark;
 }
-.muhurat-page select.muhurat-control {
-  appearance: none;
-  display: block;
-  min-width: 0;
-  padding-inline: 12px 40px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23B5BDD1' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-position: right 12px center;
-  background-repeat: no-repeat;
-}
 .muhurat-control[type="date"] { display: block; padding-inline: 12px; text-align: start; }
 .muhurat-control[type="date"]::-webkit-calendar-picker-indicator { margin: 0; padding: 0; }
 .muhurat-control:hover, .muhurat-list-row:hover { border-color: var(--gold); }
-.muhurat-control[aria-pressed="true"], .muhurat-apply {
+.muhurat-apply {
   border-color: var(--gold);
   color: var(--gold);
   background: var(--bg-primary);
 }
 .muhurat-toolbar { justify-content: space-between; margin-bottom: var(--space-md); column-gap: 12px; }
-.muhurat-view { flex-wrap: nowrap; gap: 4px; }
-.muhurat-view .muhurat-control { background: transparent; }
-.muhurat-view .muhurat-control[aria-pressed="true"] { background: color-mix(in srgb, var(--gold) 12%, transparent); }
 .muhurat-results-note { margin-bottom: var(--space-lg); }
 .muhurat-results-note p:first-child { color: var(--text-primary); font-weight: 600; }
 .muhurat-results-note p + p { margin-block-start: var(--space-xs); }
@@ -241,11 +229,4 @@
 }
 @media (min-width: 900px) and (pointer: fine) {
   .muhurat-occasion { min-height: 32px; }
-}
-@media (forced-colors: active) {
-  .muhurat-page select.muhurat-control {
-    appearance: auto;
-    padding-inline-end: 12px;
-    background-image: none;
-  }
 }

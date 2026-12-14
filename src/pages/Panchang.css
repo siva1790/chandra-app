@@ -1,15 +1,17 @@
 /* Panchang layout only; shared calculations are in panchangCalculations.js. */
-.panchang-page { padding-top: 14px; }
+.panchang-page { container: panchang / inline-size; padding-top: 14px; padding-inline: var(--space-md); }
 .panchang-home-header { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(46%); align-items: center; gap: 8px; }
 .panchang-home-header .panchang-preferences { display: contents; }
 .panchang-home-header .panchang-context-picker { justify-self: end; max-width: 100%; min-width: 0; margin: 0; padding-inline: 8px; }
-.panchang-home-header .panchang-context-picker > span { min-width: 0; overflow-wrap: anywhere; }
+.panchang-home-header .panchang-context-picker > span { min-width: 0; overflow-wrap: break-word; }
 .panchang-home-header .panchang-preferences-editor,.panchang-home-header .panchang-preferences-feedback { grid-column: 1 / -1; }
 .panchang-preferences-feedback:empty { display: none; }
 .panchang-page [role="dialog"][aria-hidden="true"] { display: none; }
 .panchang-highlight { padding: 16px; background: var(--bg-surface); border: 1px solid var(--border-emphasis); border-radius: var(--radius-card); }
 .panchang-highlight > h2 { display: flex; align-items: center; gap: 8px; color: var(--gold); font-size: var(--type-card-size); font-weight: 600; }
-.panchang-highlight-content > div { margin-top: 12px; }
+.panchang-content, .panchang-resources { display: flex; flex-direction: column; gap: var(--space-md); }
+.panchang-content > .panchang-tools:not(:first-child), .panchang-resources { margin-block-start: var(--space-md); }
+.panchang-highlight-content { display: grid; gap: var(--space-md); margin-block-start: var(--space-sm); }
 .panchang-festival-description h3 { font-size: var(--type-body-size); font-weight: 600; }
 .panchang-festival-description p { margin-top: 4px; font-size: var(--type-support-size); line-height: 1.75; color: var(--text-secondary); }
 .panchang-moon-timings { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid var(--border-default); }
@@ -23,21 +25,24 @@
 .panchang-page .panchang-context { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 7px; margin-top: 12px; font-size: var(--type-support-size); color: var(--text-secondary); }
 .panchang-context svg { color: var(--gold); }
 .panchang-page .panchang-planet span, .panchang-page button { overflow-wrap: anywhere; }
-.panchang-page .calendar-datebar { flex-direction: row; gap: 4px; padding: 4px; margin: 8px 0 8px; background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-card); }
+.panchang-page .calendar-datebar { flex-direction: row; gap: 4px; padding: 4px; margin: var(--space-sm) 0 var(--space-lg); background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-card); }
 .panchang-page .calendar-datebar > div { flex: 1; width: auto; min-width: 0; padding: 0; border: 0; background: transparent; }
 .panchang-page .calendar-datebar [aria-haspopup="dialog"] { min-width: 0; min-height: 44px; justify-content: center; padding-inline: 2px; }
-.panchang-page .calendar-datebar [aria-haspopup="dialog"] p { font-size: var(--type-date-size); }
+.panchang-page .calendar-datebar [aria-haspopup="dialog"] p { font-size: var(--type-date-size); overflow-wrap: normal; }
 .panchang-page .date-strip-weekday { display: block; color: var(--text-secondary); font-size: var(--type-support-size); }
 .panchang-page .date-strip-comma { display: none; }
 .panchang-page .calendar-today-button { flex-shrink: 0; min-height: 44px; padding-inline: 8px; border: 1px solid var(--border-default); border-radius: var(--radius-control); color: var(--gold); font-size: var(--type-support-size); }
 .panchang-page .calendar-today-button:disabled { color: var(--text-disabled); cursor: default; }
 .panchang-page .calendar-today-button:not(:disabled):hover { background: var(--bg-elevated); }
 .panchang-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--type-support-size); color: var(--text-secondary); }
+.panchang-tools h2 { margin-block-end: var(--space-xs); }
 .panchang-tools .panchang-toggle-all { flex-shrink: 0; }
 .panchang-primary-grid,.panchang-main,.panchang-side { display: contents; }
 .panchang-page .panchang-panel { min-width: 0; border-radius: var(--radius-card); }
 .panchang-page .panchang-panel-heading { padding-inline: 16px 8px; gap: 0; }
 .panchang-page .panchang-panel-heading h2 { font-size: var(--type-card-size); font-weight: 600; line-height: var(--type-card-line); letter-spacing: normal; }
+.panchang-page .panchang-panel-heading h2 button { min-height: var(--touch-target); overflow-wrap: break-word; }
+.panchang-panel-heading > button { width: var(--touch-target); height: var(--touch-target); }
 .panchang-page .panchang-panel-content { padding-inline: 16px; }
 .panchang-panel-content p { overflow-wrap: anywhere; }
 .panchang-panel-content .ml-6 { margin-left: 0; }
@@ -62,13 +67,13 @@
   .panchang-highlight { padding: 20px; }
   .panchang-heading h1 { color: var(--text-primary); font-size: var(--type-page-size); letter-spacing: -.02em; }
   .panchang-page .panchang-context { justify-content: flex-start; font-size: var(--type-support-size); margin-top: 16px; }
-  .panchang-page .calendar-datebar { padding: 6px 14px; gap: 10px; margin: 12px 0 10px; }
+  .panchang-page .calendar-datebar { padding: 6px 14px; gap: 10px; margin-block-start: 12px; }
   .panchang-page .calendar-datebar [aria-haspopup="dialog"] p { font-size: var(--type-date-size); }
   .panchang-page .date-strip-weekday { display: inline; color: inherit; font-size: inherit; }
   .panchang-page .date-strip-comma { display: inline; }
   .panchang-page .calendar-today-button { padding-inline: 15px; font-size: var(--type-support-size); }
-  .panchang-primary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
-  .panchang-main,.panchang-side { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .panchang-primary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-lg); align-items: stretch; }
+  .panchang-main,.panchang-side { display: flex; flex-direction: column; gap: var(--space-md); min-width: 0; }
   .panchang-main > .panchang-panel,.panchang-side > .panchang-panel { flex: 0 0 auto; }
   /* The last expanded card absorbs spare height in its own column. */
   .panchang-main > .panchang-sun:has(> .panchang-panel-content) { flex-grow: 1; }
@@ -89,7 +94,6 @@
   .panchang-page { padding-inline: 30px; }
   .panchang-page .panchang-toggle-all { display: flex; }
   .panchang-moon-grid { --panchang-moon-size: 104px; column-gap: 24px; }
-  .panchang-primary-grid,.panchang-main,.panchang-side { gap: 22px; }
   .panchang-page .panchang-panel-heading { padding-inline: 20px 12px; }
   .panchang-page .panchang-panel-content { padding-inline: 20px; }
   .panchang-planet-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -97,5 +101,20 @@
 
 @media (max-width: 359px) {
   .panchang-moon-grid { --panchang-moon-size: 88px; column-gap: 12px; }
+}
+@container panchang (max-width: 15rem) {
+  .panchang-home-header { grid-template-columns: minmax(0, 1fr); }
+  .panchang-home-header .panchang-context-picker { justify-self: start; padding-inline-start: 0; }
+  .panchang-page .calendar-datebar { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
+  .panchang-page .calendar-today-button { justify-self: end; }
+  .panchang-page .calendar-datebar > div > button[aria-label$="day"] {
+    flex: 0 0 var(--touch-target);
+    padding-inline: 0;
+  }
+  .panchang-page .date-strip-weekday { display: block; }
+  .panchang-page .date-strip-comma { display: none; }
+  .panchang-primary-grid,.panchang-main,.panchang-side { display: contents; }
+  .panchang-moon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+  .panchang-moon-image { grid-column: 1 / -1; justify-self: center; }
 }
 .panchang-page [data-calendar-event] { scroll-margin-top: 5rem; }

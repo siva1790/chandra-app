@@ -169,7 +169,7 @@ export default function Muhurat({ settings }) {
       </div>
       <div className="muhurat-location">
         <label><MapPin size={16} strokeWidth={1.75} aria-hidden="true" /> Ceremony city
-          <select className="muhurat-control" value={city} onChange={event => setCity(event.target.value)}>
+          <select className="muhurat-control chandra-select" value={city} onChange={event => setCity(event.target.value)}>
             {cityNames.map(name => <option key={name} value={name}>{name}</option>)}
           </select>
         </label>
@@ -196,7 +196,7 @@ export default function Muhurat({ settings }) {
           </fieldset>
           <div className="muhurat-field muhurat-calendar-type">
             <label htmlFor="muhurat-calendar-type">Calendar type</label>
-            <select id="muhurat-calendar-type" className="muhurat-control" value={tradition}
+            <select id="muhurat-calendar-type" className="muhurat-control chandra-select" value={tradition}
               onChange={event => setCalendarChoice(event.target.value)}>
               {Object.entries(MUHURAT_TRADITIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
             </select>
@@ -219,13 +219,13 @@ export default function Muhurat({ settings }) {
 
       <section className="muhurat-results" aria-label="Muhurat results">
         <div className="muhurat-toolbar">
-          <div className="muhurat-view" role="group" aria-label="Results view">
-            <button type="button" className="muhurat-control" aria-pressed={view === 'year'} onClick={() => setView('year')}><CalendarDays size={16} aria-hidden="true" /> Year</button>
-            <button ref={listButtonRef} type="button" className="muhurat-control" aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={16} aria-hidden="true" /> List</button>
+          <div className="segmented-control" role="group" aria-label="Results view">
+            <button type="button" aria-pressed={view === 'year'} onClick={() => setView('year')}><CalendarDays size={16} aria-hidden="true" /> Year</button>
+            <button ref={listButtonRef} type="button" aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={16} aria-hidden="true" /> List</button>
           </div>
           <div className="muhurat-year-picker">
             <label htmlFor="muhurat-year">Year</label>
-            <select id="muhurat-year" className="muhurat-control" value={year} onChange={event => {
+            <select id="muhurat-year" className="muhurat-control chandra-select" value={year} onChange={event => {
               setYear(Number(event.target.value))
               clearDates()
             }}>

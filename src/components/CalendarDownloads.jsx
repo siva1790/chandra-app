@@ -30,11 +30,11 @@ function saveFile(url, name) {
   link.remove()
 }
 
-function Toggle({ label, name, options, value, onChange }) {
+function SegmentedOptions({ label, name, options, value, onChange }) {
   return (
     <fieldset className="calendar-download-toggle">
       <legend>{label}</legend>
-      <div>
+      <div className="segmented-control">
         {options.map(([key, text]) => (
           <label key={key}>
             <input type="radio" name={name} value={key} checked={value === key} onChange={() => onChange(key)} />
@@ -192,11 +192,11 @@ export default function CalendarDownloads({ viewedDate, settings }) {
             <legend className="sr-only">Calendar PDF options</legend>
             <label className="calendar-download-field">
               <span>PDF language</span>
-              <select value={language} onChange={event => setLanguage(event.target.value)}>
+              <select className="chandra-select" value={language} onChange={event => setLanguage(event.target.value)}>
                 {Object.entries(PDF_EDITIONS).map(([code, option]) => <option key={code} value={code}>{option.label}</option>)}
               </select>
             </label>
-            <Toggle label="PDF appearance" name="calendar-pdf-appearance" value={theme}
+            <SegmentedOptions label="PDF appearance" name="calendar-pdf-appearance" value={theme}
               options={[[ 'light', 'Light' ], [ 'dark', 'Dark' ]]}
               onChange={setTheme} />
 
@@ -204,13 +204,13 @@ export default function CalendarDownloads({ viewedDate, settings }) {
               <>
                 <label className="calendar-download-field calendar-download-location-field">
                   <span>Calendar system</span>
-                  <select value={system} onChange={event => setChosenSystem(event.target.value)}>
+                  <select className="chandra-select" value={system} onChange={event => setChosenSystem(event.target.value)}>
                     {Object.entries(PDF_SYSTEMS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                   </select>
                 </label>
                 <label className="calendar-download-field calendar-download-location-field">
                   <span>Calculation city</span>
-                  <select value={location.name} onChange={event => setChosenCity(event.target.value)}>
+                  <select className="chandra-select" value={location.name} onChange={event => setChosenCity(event.target.value)}>
                     {cityOptions.map(place => <option key={place.name}>{place.name}</option>)}
                   </select>
                 </label>
@@ -221,17 +221,17 @@ export default function CalendarDownloads({ viewedDate, settings }) {
                 <span><strong>Standard edition · {PDF_SYSTEMS[system]}</strong>Uses a fixed calculation location.</span>
               </p>
             )}
-            <Toggle label="Download range" name="calendar-pdf-range" value={period}
+            <SegmentedOptions label="Download range" name="calendar-pdf-range" value={period}
               options={[[ 'year', 'Full year' ], [ 'month', 'Single month' ]]}
               onChange={value => { setPeriod(value); setPage(0) }} />
-            <Toggle label="PDF format" name="calendar-pdf-format" value={format}
+            <SegmentedOptions label="PDF format" name="calendar-pdf-format" value={format}
               options={[[ 'digital', 'Digital' ], [ 'print', 'Print' ]]}
               onChange={setFormat} />
             <div className="calendar-download-actions">
               {period === 'month' && (
                 <label className="calendar-download-field calendar-download-month-field">
                   <span>Month</span>
-                  <select value={month} onChange={event => setMonthChoice({ viewKey, month: Number(event.target.value) })}>
+                  <select className="chandra-select" value={month} onChange={event => setMonthChoice({ viewKey, month: Number(event.target.value) })}>
                     {MONTH_NAMES.map((name, index) => <option key={name} value={index}>{name} {CALENDAR_DOWNLOAD_YEAR}</option>)}
                   </select>
                 </label>

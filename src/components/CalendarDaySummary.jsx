@@ -48,9 +48,9 @@ export default function CalendarDaySummary({ day, settings, triggerRef, onClose,
     <BottomSheet open={open} onClose={onClose} labelledBy={titleId} className="calendar-day-sheet mx-auto max-w-md"
       triggerRef={triggerRef}>
       {day && (
-        <div className="px-5 pb-10">
+        <div className="calendar-day-sheet-content px-5 pb-10">
           {/* Date header */}
-          <div className="mb-4">
+          <div className="calendar-day-sheet-header mb-4">
             <h2 id={titleId} className="text-card-title text-chandra-text-primary">
               {day.date.toLocaleDateString('en-IN', {
                 weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
@@ -66,7 +66,7 @@ export default function CalendarDaySummary({ day, settings, triggerRef, onClose,
 
           {/* Eclipse highlight */}
           {day.eclipse && (
-            <div className="mb-4 flex items-center gap-3 rounded-card border border-chandra-warning/30 bg-chandra-warning/15 p-3">
+            <div className="calendar-day-sheet-section mb-4 flex items-center gap-3 rounded-card border border-chandra-warning/30 bg-chandra-warning/15 p-3">
               <EclipseIcon eclipse={day.eclipse} size={28} />
               <div>
                 <p className="text-sm font-semibold text-chandra-warning-text">{day.eclipse.hinduName}</p>
@@ -80,7 +80,7 @@ export default function CalendarDaySummary({ day, settings, triggerRef, onClose,
 
           {/* Events for the selected date */}
           {day.festivals.length > 0 && (
-            <div className="flex flex-col gap-2 mb-4">
+            <div className="calendar-day-sheet-section flex flex-col gap-2 mb-4">
               {day.festivals.map(f => (
                 <div key={f.key} className="flex items-center gap-2 rounded-card border border-chandra-success/30 bg-chandra-success/15 px-3 py-2">
                   {f.emoji && <span className="text-lg" aria-hidden="true">{f.emoji}</span>}
@@ -91,7 +91,7 @@ export default function CalendarDaySummary({ day, settings, triggerRef, onClose,
           )}
 
           {/* Pancha Anga */}
-          <Card className="mb-5">
+          <Card className="calendar-day-sheet-section mb-5">
             <h3 className="mb-3 text-body font-semibold text-chandra-gold">Pancha Anga</h3>
             <div className="flex flex-col gap-2">
               <div className="calendar-tithi-timeline">

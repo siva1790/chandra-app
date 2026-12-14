@@ -137,7 +137,7 @@ const Panchang = ({ location, initialDate, eventTarget, onDateChange, onLearn })
       <DateStrip date={selectedDate} onDateChange={changeDate} mode="day" responsive />
 
       {panchang ? (
-        <div className="flex flex-col gap-4">
+        <div className="panchang-content">
           {events.length > 0 && <section className="panchang-highlight" aria-labelledby="panchang-highlight-heading">
             <h2 id="panchang-highlight-heading"><Sparkles size={16} aria-hidden="true" />Day's highlight</h2>
             {traditionLabel && <p className="mt-1 text-support text-chandra-text-secondary">{traditionLabel}</p>}
@@ -439,20 +439,20 @@ const Panchang = ({ location, initialDate, eventTarget, onDateChange, onLearn })
             </div>
           </AccordionSection>
 
-          <CityPageLinks />
-
-          <button
-            type="button"
-            onClick={() => onLearn?.('basics')}
-            className="group flex min-h-[64px] w-full items-center justify-between gap-3 rounded-card border border-white/10 bg-chandra-bg-surface p-5 text-left transition-all hover:border-chandra-gold/35 active:bg-chandra-bg-elevated"
-          >
-            <span className="flex items-center gap-2 text-sm font-medium text-chandra-text-primary">
-              <BookOpen size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-chandra-gold" />
-              Learn Panchang basics
-            </span>
-            <span className="shrink-0 text-sm text-chandra-focus group-hover:underline">Open</span>
-          </button>
-
+          <div className="panchang-resources">
+            <CityPageLinks />
+            <button
+              type="button"
+              onClick={() => onLearn?.('basics')}
+              className="group flex min-h-[64px] w-full items-center justify-between gap-3 rounded-card border border-white/10 bg-chandra-bg-surface p-5 text-left transition-all hover:border-chandra-gold/35 active:bg-chandra-bg-elevated"
+            >
+              <span className="flex items-center gap-2 text-sm font-medium text-chandra-text-primary">
+                <BookOpen size={16} strokeWidth={1.75} aria-hidden="true" className="shrink-0 text-chandra-gold" />
+                Learn Panchang basics
+              </span>
+              <span className="shrink-0 text-sm text-chandra-focus group-hover:underline">Open</span>
+            </button>
+          </div>
         </div>
       ) : (
         <div aria-live="polite" aria-busy={!error || undefined} className="mt-20 text-center text-chandra-text-secondary">
@@ -485,7 +485,7 @@ const AccordionSection = ({ title, isOpen, onToggle, onLearn, learnLabel, childr
           type="button"
           onClick={onLearn}
           aria-label={learnLabel || `Learn about ${title}`}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-icon text-chandra-gold hover:bg-chandra-gold/10 active:bg-chandra-gold/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chandra-focus"
+          className="flex shrink-0 items-center justify-center rounded-icon text-chandra-gold hover:bg-chandra-gold/10 active:bg-chandra-gold/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chandra-focus"
         >
           <BookOpen size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
@@ -494,7 +494,7 @@ const AccordionSection = ({ title, isOpen, onToggle, onLearn, learnLabel, childr
         type="button"
         onClick={onToggle}
         aria-label={isOpen ? `Collapse ${title}` : `Expand ${title}`}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-icon hover:bg-chandra-bg-elevated active:bg-chandra-bg-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chandra-focus"
+        className="flex shrink-0 items-center justify-center rounded-icon hover:bg-chandra-bg-elevated active:bg-chandra-bg-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chandra-focus"
       >
         <ChevronDown
           size={16}

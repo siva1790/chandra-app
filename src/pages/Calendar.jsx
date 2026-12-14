@@ -21,6 +21,8 @@ const COMPACT_TITHI_NAMES = {
   Ashtami: 'Asht.', Dashami: 'Dash.', Dwitiya: 'Dwiti.', Saptami: 'Sapt.',
 }
 
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+
 const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectDate, active = true }) => {
   const { settings } = useSettings()
   const tradition = Object.hasOwn(CALENDAR_TRADITIONS, settings.calendarTradition) ? settings.calendarTradition : ''
@@ -31,10 +33,14 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
   const [calendarDays, setCalendarDays] = useState([])
   const [selectedDay, setSelectedDay] = useState(null)       // for modal
   const [tapSelectedDate, setTapSelectedDate] = useState(null) // set only on explicit tap
-  const [displayMode, setDisplayMode] = useState('grid')
+  const [preferredDisplayMode, setPreferredDisplayMode] = useState('grid')
+  const [gridFits, setGridFits] = useState(true)
+  const displayMode = gridFits ? preferredDisplayMode : 'list'
   const [listJump, setListJump] = useState({ day: null, sequence: 0 })
   const pageRef = useRef(null)
+  const gridRef = useRef(null)
   const listRef = useRef(null)
+  const recoverFocus = useRef(null)
   const scrollPositions = useRef(new Map())
   const handledJump = useRef(null)
   const touchStartX = useRef(null)
@@ -45,7 +51,6 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December'
   ]
-  const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
   const monthKey = `${currentDate.getFullYear()}-${currentDate.getMonth()}`
 
   // Size the date area using the actual app chrome, including enlarged
@@ -56,21 +61,50 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
     const topbar = document.querySelector('.app-topbar')
     const bottomNav = document.querySelector('.app-bottom-navigation')
     const layout = page.querySelector('.calendar-layout')
+    const toolbar = page.querySelector('.calendar-list-toolbar')
+    let previousGridFit
     const resize = () => {
       const top = topbar?.getBoundingClientRect().height || 0
       const bottom = bottomNav?.getBoundingClientRect().height || 0
       page.style.setProperty('--calendar-top-height', `${top}px`)
       page.style.setProperty('--calendar-nav-height', `${bottom}px`)
-      const available = window.innerHeight - bottom - layout.getBoundingClientRect().top - 16
-      const largeText = parseFloat(getComputedStyle(document.documentElement).fontSize) > 20
-      page.classList.toggle('calendar-natural-scroll', available < 240 || largeText)
+      const pageStyle = getComputedStyle(page)
+      const layoutBounds = layout.getBoundingClientRect()
+      const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize)
+      // Leave room for larger date labels as well as the minimum tap target.
+      const target = Math.max(parseFloat(pageStyle.getPropertyValue('--touch-target')), 2.75 * rootFontSize)
+      const gap = parseFloat(pageStyle.getPropertyValue('--calendar-grid-gap'))
+      const inset = parseFloat(pageStyle.getPropertyValue('--calendar-grid-inset'))
+      const scrollbar = parseFloat(pageStyle.getPropertyValue('--calendar-scrollbar-width'))
+      const minGridWidth = DAY_NAMES.length * target + (DAY_NAMES.length - 1) * gap + 2 * inset + scrollbar
+      const fits = layoutBounds.width >= minGridWidth
+      if (fits !== previousGridFit) {
+        const focused = document.activeElement
+        if (previousGridFit !== undefined && layout.contains(focused)) recoverFocus.current = focused
+        previousGridFit = fits
+        setGridFits(fits)
+      }
+
+      const controlsHeight = layoutBounds.top - page.getBoundingClientRect().top + toolbar.offsetHeight
+        + parseFloat(getComputedStyle(toolbar).marginBlockEnd)
+      const available = window.innerHeight - top - bottom - controlsHeight - parseFloat(pageStyle.paddingBottom)
+      page.classList.toggle('calendar-natural-scroll', available < 240 || rootFontSize > 20)
     }
     const observer = new ResizeObserver(resize)
-    ;[topbar, bottomNav, page.querySelector('.calendar-header'), page.querySelector('.calendar-tradition'), page.querySelector('.calendar-datebar'), page.querySelector('.calendar-list-toolbar')].filter(Boolean).forEach(node => observer.observe(node))
+    ;[topbar, bottomNav, layout, page.querySelector('.calendar-header'), page.querySelector('.calendar-tradition'), page.querySelector('.calendar-datebar'), toolbar].filter(Boolean).forEach(node => observer.observe(node))
     window.addEventListener('resize', resize)
     resize()
     return () => { observer.disconnect(); window.removeEventListener('resize', resize) }
   }, [active])
+
+  useLayoutEffect(() => {
+    if (!active) return
+    const pane = (displayMode === 'grid' ? gridRef : listRef).current
+    const focused = recoverFocus.current
+    recoverFocus.current = null
+    if (focused && !focused.getClientRects().length) pane?.focus({ preventScroll: true })
+    if (dayTriggerRef.current && !dayTriggerRef.current.getClientRects().length) dayTriggerRef.current = pane
+  }, [active, displayMode, gridFits])
 
   // Allow the final date to reach the top as well as dates earlier in the month.
   useLayoutEffect(() => {
@@ -109,7 +143,7 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
   }
 
   const changeDisplayMode = (mode) => {
-    setDisplayMode(mode)
+    setPreferredDisplayMode(mode)
     if (mode === 'list') setListJump(previous => ({ day: null, sequence: previous.sequence + 1 }))
   }
 
@@ -254,21 +288,21 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
             <h2 className="text-body font-semibold">Days in {monthNames[currentDate.getMonth()]}</h2>
             <p className="text-meta text-chandra-text-secondary">Tithi at local sunrise</p>
           </div>
-          <div className="calendar-display-switch" role="group" aria-label="Calendar display">
+          {gridFits && <div className="segmented-control" role="group" aria-label="Calendar display">
             <button type="button" aria-pressed={displayMode === 'grid'} aria-controls="calendar-grid-content" onClick={() => changeDisplayMode('grid')}><CalendarIcon size={16} aria-hidden="true" />Grid</button>
             <button type="button" aria-pressed={displayMode === 'list'} aria-controls="calendar-list-content" onClick={() => changeDisplayMode('list')}><List size={16} aria-hidden="true" />List</button>
-          </div>
+          </div>}
         </div>
-        <div id="calendar-grid-content" className="calendar-grid-content calendar-scroll-area" hidden={displayMode !== 'grid'} tabIndex={0} role="region" aria-label="Monthly calendar grid">
+        <div id="calendar-grid-content" ref={gridRef} className="calendar-grid-content calendar-scroll-area" hidden={displayMode !== 'grid'} tabIndex={0} role="region" aria-label="Monthly calendar grid">
         {/* Day Headers */}
         <div className="grid grid-cols-7 mb-2">
-          {dayNames.map(day => (
+          {DAY_NAMES.map(day => (
             <div key={day} className="py-1 text-center text-xs text-chandra-text-secondary">{day}</div>
           ))}
         </div>
 
         {/* Calendar Grid */}
-        <div className="calendar-days grid grid-cols-7 gap-1">
+        <div className="calendar-days grid grid-cols-7">
           {calendarDays.map((day, idx) => {
             if (!day) return <div key={idx} aria-hidden="true" />
                 const isSelected = tapSelectedDate !== null &&

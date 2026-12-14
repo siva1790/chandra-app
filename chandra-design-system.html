@@ -41,7 +41,7 @@ body { font-family: -apple-system, 'Segoe UI', Arial, sans-serif; background: va
 .sidebar nav a:hover { background: rgba(142,168,255,0.1); }
 .sidebar nav a.active { color: #DDBB6A; }
 .sidebar .nav-group { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #4A5170; padding: 14px 20px 4px; font-weight: 600; }
-.main { padding: 48px 56px; }
+.main { min-width: 0; padding: 48px 56px; }
 
 /* ── Section headers ────────────────────────────────────────── */
 .section { margin-bottom: 64px; }
@@ -208,10 +208,49 @@ pre .str { color: #4FAF7C; }
 .icon-arrow { color: #ccc; }
 .icon-lucide { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #3D4ECC; font-family: monospace; }
 
-/* Spacing demos ─────────────────────────────────────────────── */
-.space-demo { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin: 12px 0; }
-.space-block { background: #3D4ECC; border-radius: 4px; }
-.space-label { font-size: 11px; color: var(--doc-muted); text-align: center; margin-top: 4px; }
+/* Spacing example */
+#spacing table { overflow-wrap: anywhere; }
+.spacing-example { margin: 12px 0 20px; }
+.spacing-example figcaption { margin-bottom: 8px; color: var(--doc-muted); }
+.spacing-example-layout { display: grid; gap: 32px; }
+.spacing-example-panel {
+  display: grid;
+  gap: 24px;
+  padding: 16px;
+  border: 1px solid var(--doc-border);
+  border-radius: 16px;
+  background: var(--doc-surface);
+}
+.spacing-example-group { display: grid; gap: 8px; }
+.spacing-example-group p { margin: 0; color: var(--doc-muted); }
+
+/* Segmented control examples */
+#toggles table { overflow-wrap: anywhere; }
+.segmented-examples { display: flex; flex-wrap: wrap; gap: 16px 24px; }
+.segmented-examples figcaption { margin-bottom: 4px; color: #B5BDD1; }
+.segmented-example {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(44px, 1fr);
+  border-radius: var(--radius-control, 12px);
+  background: #0B1020;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%);
+}
+.segmented-example span {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 3px solid transparent;
+  border-radius: var(--radius-control, 12px);
+  color: #B5BDD1;
+  text-align: center;
+}
+.segmented-example .selected {
+  background: color-mix(in srgb, #DDBB6A 13%, #1D2440) padding-box;
+  color: #DDBB6A;
+  font-weight: 600;
+}
 
 /* Responsive ────────────────────────────────────────────────── */
 @media (max-width: 800px) {
@@ -266,7 +305,7 @@ pre .str { color: #4FAF7C; }
     <div class="nav-group">Components</div>
     <a href="#buttons">Buttons</a>
     <a href="#inputs">Inputs</a>
-    <a href="#toggles">Toggles</a>
+    <a href="#toggles">Interactive Controls</a>
     <a href="#cards">Cards</a>
     <a href="#chips">Chips / Badges</a>
     <a href="#modals">Modals &amp; Sheets</a>
@@ -517,21 +556,55 @@ pre .str { color: #4FAF7C; }
     <div class="section-num">4</div>
     <h1 class="sec">Spacing System</h1>
   </div>
-  <p style="font-size:13.5px;color:var(--doc-muted);margin-bottom:16px">8px base grid. All spacing tokens are multiples or half-multiples of 8px. Touch targets are governed separately — see Accessibility Standards.</p>
+  <p>Spacing shows which information and actions belong together. Use the same gap for siblings at the same level, and a larger gap when the next item starts a new group. Apply this standard across the app and public pages, including new components and updates to existing layouts.</p>
+
+  <h2 class="sub">Choose spacing by relationship</h2>
+  <p>Keep the existing 8px base grid and its 4px half-step. Choose a token based on what the space separates.</p>
   <table>
-    <tr><th>Token</th><th>Value</th><th>Primary Usage</th></tr>
-    <tr><td><code>--space-xs</code></td><td>4px</td><td>Icon-to-text gaps, tight internal padding</td></tr>
-    <tr><td><code>--space-sm</code></td><td>8px</td><td>Between related elements within a component</td></tr>
-    <tr><td><code>--space-md</code></td><td>16px</td><td>Internal card padding, form field gaps</td></tr>
-    <tr><td><code>--space-lg</code></td><td>24px</td><td>Between card sections, sheet padding</td></tr>
-    <tr><td><code>--space-xl</code></td><td>32px</td><td>Between major sections on a page</td></tr>
-    <tr><td><code>--space-xxl</code></td><td>48px</td><td>Page top padding, hero spacing</td></tr>
-    <tr><td><code>--touch-target</code></td><td>44px</td><td>Minimum height/width for all interactive elements</td></tr>
+    <thead><tr><th scope="col">Spacing</th><th scope="col">Token</th><th scope="col">Use</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">4px</th><td><code>--space-xs</code></td><td>Parts of one item. Use for a label and its input, an icon and short label, a title and its subtitle, or the gap between navigation tabs at either breakpoint.</td></tr>
+      <tr><th scope="row">8px</th><td><code>--space-sm</code></td><td>Related items within one group. Use between a group heading and its first control, between paired date fields, and between those fields and Clear dates.</td></tr>
+      <tr><th scope="row">16px</th><td><code>--space-md</code></td><td>Default card padding and spacing between peer components within a section. Use for standard form rows, groups of toolbar controls, and separate ceremony cards in a dialog.</td></tr>
+      <tr><th scope="row">24px</th><td><code>--space-lg</code></td><td>Distinct groups inside a panel, sibling columns in a split layout, or a change in purpose within a card or dialog. Use between filter groups, from a results summary to its results, and before closing guidance.</td></tr>
+      <tr><th scope="row">32px</th><td><code>--space-xl</code></td><td>Major sections stacked in page flow, such as Filters followed by Results. Use a consistent gap between sections of the same importance.</td></tr>
+      <tr><th scope="row">48px</th><td><code>--space-xxl</code></td><td>Roomier separation for a landing-page introduction or an editorial section on a wide screen.</td></tr>
+    </tbody>
   </table>
-  <div class="callout info">
-    <strong>ℹ Touch target note</strong>
-    WCAG 2.5.5 (Level AAA) and Apple/Google HIG both recommend 44×44px minimum touch targets. This should be enforced on all buttons, nav items, toggles, and tappable list items — even if the visual element appears smaller. Use <code>min-height: 44px</code> combined with padding to achieve this without inflating visual size.
-  </div>
+
+  <h2 class="sub">Apply the hierarchy</h2>
+  <ul>
+    <li><strong>Page shell.</strong> Align section headings, text, and cards to a shared leading edge. Use a 16px page gutter as the default on phones and 24px where the tablet or desktop shell has room. The shell owns the page gutter, each card owns its padding, and the parent layout owns the gaps between cards or sections.</li>
+    <li><strong>Forms and filters.</strong> Keep labels, controls, and their help or validation together. Use a fieldset and legend for related fields. Place a local action such as Clear dates inside its group. Use equally spaced groups, then place the action for the whole panel after the final group.</li>
+    <li><strong>Cards, lists, and grids.</strong> Use closer spacing for related text within a row and more space between peer rows or cards. Compact data layouts may use a documented 12px gutter or tighter row spacing to fit their content. Preserve larger gaps at section boundaries. Use a divider only where a visible boundary helps distinguish two groups.</li>
+    <li><strong>Dialogs and sheets.</strong> Group the title with its metadata, each timing with its source, and guidance after the cards. Keep the heading and body aligned. Allow the content to scroll on short screens and keep the close control reachable.</li>
+    <li><strong>Responsive and conditional layouts.</strong> Keep the same visual and keyboard order when columns stack. Change the number of columns before compressing a group. When optional content is hidden, remove its slot from the layout so the parent gap applies to the visible items. Keep compact layouts specific to the component that needs them.</li>
+  </ul>
+
+  <figure class="spacing-example">
+    <figcaption>Muhurat uses 8px within each filter group, 24px between groups, and 32px from Filters to Results when stacked.</figcaption>
+    <div class="spacing-example-layout">
+      <div class="spacing-example-panel">
+        <strong>Filters</strong>
+        <div class="spacing-example-group"><strong>Date range</strong><p>From, To, Clear dates</p></div>
+        <div class="spacing-example-group"><strong>Calendar type</strong><p>Selected calendar</p></div>
+        <div class="spacing-example-group"><strong>Occasion type</strong><p>Selected occasion</p></div>
+      </div>
+      <div class="spacing-example-panel">
+        <div class="spacing-example-group"><strong>Results</strong><p>Year view or List view</p></div>
+      </div>
+    </div>
+  </figure>
+  <p>When Muhurat places Filters and Results side by side, the column gap is 24px. Year and List both use 24px from the results summary to the first card or row. Date details use 8px from the timings to the source, 16px between ceremony cards, and 24px before the closing guidance.</p>
+
+  <h2 class="sub">Implement and review</h2>
+  <ol>
+    <li>Use the shared spacing tokens defined in <code>src/index.css</code>. Use parent <code>gap</code> for repeated spacing and <code>padding</code> for insets. Assign each boundary to one layout so adjoining margins do not accidentally double the gap.</li>
+    <li>Keep standalone controls such as buttons, date cells, and navigation items at least 44 × 44px using <code>--touch-target</code>. A borderless action can look small while keeping a full tap target. Make sure the target and its focus ring fit without covering the next control.</li>
+    <li>Review at 320px, at the widths just below and above each relevant breakpoint, and on desktop. Check enlarged text, long labels, and expanded, collapsed, empty, and error states. Compare the rendered gaps within groups and between groups, and look for clipping or horizontal scrolling.</li>
+    <li>Use the documented pattern as the starting point for each new component. If dense content needs an exception, document the component, the reason, and the applicable viewport range here as part of design review.</li>
+  </ol>
+
 </section>
 
 <!-- ── 5. ELEVATION ───────────────────────────────────────────── -->
@@ -763,11 +836,45 @@ const Button = ({ variant = 'primary', label, onClick, disabled, ariaLabel }) =>
 <section class="section" id="toggles">
   <div class="section-header">
     <div class="section-num">10</div>
-    <h1 class="sec">Toggles</h1>
+    <h1 class="sec">Interactive Controls</h1>
   </div>
+  <p>Choose the control by what the user is doing. Use the same shape, state treatment, and spacing for controls that serve the same purpose across pages.</p>
 
+  <table>
+    <thead><tr><th scope="col">Purpose</th><th scope="col">Control</th><th scope="col">Visual treatment</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Complete an action</th><td><a href="#buttons">Button</a></td><td>Use the shared <code>Button</code> variants and the 12px control radius. Reserve filled gold for the main action in a group. Use quiet or secondary buttons for supporting actions and underlined gold text for a local tertiary action such as Clear dates.</td></tr>
+      <tr><th scope="row">Choose one of a few fixed options</th><td>Segmented control</td><td>Use one rounded track with equal-width options. Apply the same inset selected treatment to Calendar Grid/List, Muhurat Year/List, and each pair of PDF settings.</td></tr>
+      <tr><th scope="row">Turn a setting on or off</th><td>Switch</td><td>Use the shared <code>Toggle</code> and its pill track and thumb. Keep a visible label alongside it.</td></tr>
+      <tr><th scope="row">Enter a value or choose from a longer list</th><td><a href="#inputs">Field or native select</a></td><td>Use a visible label, the control radius, and a 4px label-to-field gap. Use <code>chandra-select</code> for the 16px caret with a 12px trailing inset and 40px of reserved text space. Use a calendar icon for date inputs.</td></tr>
+      <tr><th scope="row">Choose a category</th><td><a href="#chips">Filter chips</a></td><td>Use labelled pills with 8px gaps so they can wrap independently. Events uses the selected chip treatment within its filter group.</td></tr>
+      <tr><th scope="row">Open a page or an in-context tool</th><td><a href="#navigation">Link</a> or labelled icon button</td><td>Use links for destinations and buttons for in-context actions. Use the 8px icon radius for standalone controls such as Close and Previous, and give icon-only controls an accessible name.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="sub">Segmented controls</h2>
+  <div class="preview-box segmented-examples">
+    <figure><figcaption>Calendar display</figcaption><div class="segmented-example"><span class="selected">Grid</span><span>List</span></div></figure>
+    <figure><figcaption>Muhurat results</figcaption><div class="segmented-example"><span class="selected">Year</span><span>List</span></div></figure>
+    <figure><figcaption>PDF appearance</figcaption><div class="segmented-example"><span class="selected">Light</span><span>Dark</span></div></figure>
+  </div>
+  <ul>
+    <li>Use <code>segmented-control</code> from <code>src/index.css</code> for the track, sizes, and states. The track has the 12px control radius, a dark background, and a subtle outline. Options share its width evenly. The selected option uses a gold-tinted <code>--bg-elevated</code> surface inset by 3px, plus semibold gold text. Use secondary text for the other options.</li>
+    <li>Keep each option at least 44 × 44px. Use 4px between an icon and its label. Let labels wrap without clipping. Stack separate groups when space is tight, and keep each set of options together.</li>
+    <li>Use a labelled button group with <code>aria-pressed</code> for view changes. Use native radios with a shared name and a fieldset legend for mutually exclusive form values. The PDF appearance, range, and format controls use that form pattern.</li>
+    <li>Show a visible focus ring on the specific option. Expose the selected value through its native state or <code>aria-pressed</code>. In forced colors the selected label is underlined and the track keeps an outline.</li>
+  </ul>
+
+  <h2 class="sub">States and review</h2>
+  <ul>
+    <li>Use the same focus, hover, pressed, and disabled treatment for each control type. Keep disabled controls visibly unavailable and use native <code>disabled</code> when supported. Pair validation text with the field it describes.</li>
+    <li>Keep keyboard order aligned with the layout. Check Tab, reverse Tab, Enter or Space, and native arrow-key selection in radio groups. Check focus return when a dialog closes and the affordance for borderless actions.</li>
+    <li>Review at 320px, on both sides of the relevant breakpoint, and at enlarged text sizes. Check the active and inactive states together, long labels, and forced colors. Use the browser to confirm actual target dimensions and focus visibility.</li>
+  </ul>
+
+  <h2 class="sub">On/off switches</h2>
   <div class="preview-box">
-    <div class="preview-label">Toggle Variants — Standard pill + thumb design</div>
+    <div class="preview-label">Standard pill and thumb</div>
     <div style="display:flex;flex-direction:column;gap:18px">
       <!-- ON state -->
       <div class="toggle-wrap">
@@ -835,42 +942,7 @@ const Button = ({ variant = 'primary', label, onClick, disabled, ariaLabel }) =>
     <tr><td>Min touch target</td><td>Entire button element: <code>min-height: 44px; min-width: 44px</code> via padding</td><td>WCAG 2.5.5</td></tr>
   </table>
 
-  <pre>
-<span class="comment">// Toggle component — pill + thumb, accessible</span>
-const Toggle = ({ on, onToggle, label }) => (
-  &lt;button
-    role="switch"
-    aria-checked={on}
-    aria-label={label}
-    onClick={onToggle}
-    className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8EA8FF] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1020]"
-    style={{
-      position: 'relative',
-      display: 'inline-flex', alignItems: 'center',
-      width: 44, height: 26,
-      borderRadius: 13, padding: 0, border: 'none',
-      background: on ? 'var(--gold)' : '#2A3050',
-      boxShadow: '0 0 0 1.5px rgba(255,255,255,0.15)',
-      cursor: 'pointer', flexShrink: 0,
-      transition: 'background 0.2s ease',
-    }}
-  &gt;
-    &lt;span style={{
-      position: 'absolute',
-      top: '50%',
-      transform: 'translateY(-50%)',
-      left: on ? 19 : 2,
-      width: 20, height: 20,
-      borderRadius: '50%',
-      background: '#F5F7FA',
-      boxShadow: '0 1px 4px rgba(0,0,0,0.45)',
-      transition: 'left 0.2s cubic-bezier(0.34,1.56,0.64,1)',
-    }} />
-  &lt;/button&gt;
-);
-
-<span class="comment">/* Suppress animation for users who prefer reduced motion */</span>
-<span class="comment">/* @media (prefers-reduced-motion: reduce) { transition: none !important; } */</span></pre>
+  <pre>&lt;Toggle on={alertsEnabled} onToggle={toggleAlerts} label="Festival alerts" /&gt;</pre>
 </section>
 
 <!-- ── 11. CARDS ──────────────────────────────────────────────── -->
