@@ -13,6 +13,10 @@
       "destination": "/events/index.html"
     },
     {
+      "source": "/muhurat",
+      "destination": "/muhurat/index.html"
+    },
+    {
       "source": "/panchang/bengaluru",
       "destination": "/panchang/bengaluru/index.html"
     },
@@ -82,6 +86,16 @@
     {
       "source": "/events/index.html",
       "destination": "/events",
+      "permanent": true
+    },
+    {
+      "source": "/muhurat/",
+      "destination": "/muhurat",
+      "permanent": true
+    },
+    {
+      "source": "/muhurat/index.html",
+      "destination": "/muhurat",
       "permanent": true
     },
     {

@@ -2,6 +2,7 @@ export const APP_PATHS = {
   panchang: '/panchang',
   calendar: '/calendar',
   events: '/events',
+  muhurat: '/muhurat',
 }
 
 export function getAppScreen(pathname) {

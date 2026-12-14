@@ -7,6 +7,7 @@ import { indianDateKey, indianDayFromPicker, pickerDateFromKey } from '../src/ci
 import { LEARN_PATH } from '../src/publicLearn.js'
 import { getPublicPanchangCity } from '../src/publicPanchangCities.js'
 import { CALENDAR_DOWNLOAD_ANCHOR, CALENDAR_DOWNLOAD_DESCRIPTION, CALENDAR_DOWNLOAD_TITLE, standardCalendarPath } from '../src/calendarDownloads.js'
+import { filterMuhurat, formatMuhuratDate, formatMuhuratTime, MUHURAT_CEREMONIES, MUHURAT_TRADITION, MUHURAT_YEARS } from '../src/muhurat.js'
 
 const site = 'https://chandrapanchang.app'
 const pages = {
@@ -24,6 +25,11 @@ const pages = {
     title: 'Hindu Festivals, Vrats & Eclipses | Chandra Events',
     heading: 'Hindu Festivals, Vrats & Eclipses',
     description: 'Find dates for Hindu festivals, Ekadashi, Pradosh Vrat, new and full moons, and eclipses in Chandra’s monthly Events view.',
+  },
+  muhurat: {
+    title: 'Muhurat Calendar & Ceremony Times | Chandra',
+    heading: 'Muhurat (Muhurtam)',
+    description: 'Find calculated Telugu Amavasyant, North Indian Purnimanta and Tamil Solar dates and times for marriage, housewarming and six other Hindu ceremonies.',
   },
 }
 
@@ -81,11 +87,23 @@ function renderEvents(days, month, settings) {
     <ul>${entries.map(event => `<li>${time(event.dateKey, event.dateKey)} · ${escape(event.name)}</li>`).join('')}</ul>`
 }
 
+function renderMuhurat() {
+  const year = MUHURAT_YEARS.at(-1)
+  const entries = filterMuhurat({ city: 'Hyderabad', start: `${year}-01-01`, end: `${year}-12-31` })
+  return `<h2>Hyderabad · ${escape(MUHURAT_TRADITION)} · ${year}</h2>
+    <p>Full 2027 Hyderabad ceremony windows in IST. Chandra calculates all eight ceremonies using Telugu Amavasyant planning rules.</p>
+    <ul>${[...entries].map(([date, ceremonies]) => `<li>${time(date, formatMuhuratDate(date))}
+      <ul>${ceremonies.map(({ id, times, source }) => `<li>${escape(MUHURAT_CEREMONIES[id].join(' · '))} ·
+        ${escape(times.map(slot => formatMuhuratTime(date, slot)).join(', '))}
+        · ${source.url ? `<a href="${escape(source.url)}">${escape(source.name)}</a>` : escape(source.name)}</li>`).join('')}</ul></li>`).join('')}</ul>`
+}
+
 function renderSnapshot(screen, body) {
   const menu = [
     ['panchang', 'Panchang'],
     ['calendar', 'Calendar'],
     ['events', 'Events'],
+    ['muhurat', 'Muhurat'],
   ].map(([id, label]) =>
     `<a href="${APP_PATHS[id]}"${screen === id ? ' aria-current="page"' : ''}>${label}</a>`,
   ).join(' · ')
@@ -111,6 +129,7 @@ export async function prerenderAppPages(dateKey) {
     panchang: renderPanchang(dateKey),
     calendar: renderCalendar(days, month, settings) + renderCalendarDownloads(),
     events: renderEvents(days, month, settings),
+    muhurat: renderMuhurat(),
   }
   for (const [screen, path] of Object.entries(APP_PATHS)) {
     const { title, description } = pages[screen]

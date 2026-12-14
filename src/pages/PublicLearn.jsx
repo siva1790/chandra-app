@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { CalendarDays, Settings } from 'lucide-react'
+import { CalendarDays, Clock, Settings } from 'lucide-react'
 import PanchangIcon from '../components/PanchangIcon.jsx'
 import EventsIcon from '../components/EventsIcon.jsx'
 import HeaderMenu from '../components/HeaderMenu.jsx'
@@ -13,7 +13,7 @@ const subscribe = callback => {
 }
 const getHash = () => window.location.hash
 const getServerHash = () => ''
-const links = [['/panchang', 'Panchang', PanchangIcon], ['/calendar', 'Calendar', CalendarDays], ['/events', 'Events', EventsIcon], ['/#settings', 'Settings', Settings]].filter(([, label]) => ENABLE_SETTINGS || label !== 'Settings')
+const links = [['/panchang', 'Panchang', PanchangIcon], ['/calendar', 'Calendar', CalendarDays], ['/events', 'Events', EventsIcon], ['/muhurat', 'Muhurat', Clock], ['/#settings', 'Settings', Settings]].filter(([, label]) => ENABLE_SETTINGS || label !== 'Settings')
 
 const PublicNavigation = ({ position }) => (
   <nav aria-label="Main navigation" className={`learn-public-navigation learn-public-navigation-${position}`}>

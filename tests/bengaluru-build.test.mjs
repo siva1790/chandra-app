@@ -70,7 +70,7 @@ test('all enabled city pages have local content, unique metadata, and correct sn
     assert.ok(config.rewrites.some(route => route.source === city.path && route.destination === city.path + '/index.html'))
     assert.ok(sitemap.includes('https://chandrapanchang.app' + city.path))
   }
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, PUBLIC_PANCHANG_CITIES.length + 4)
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, PUBLIC_PANCHANG_CITIES.length + Object.keys(APP_PATHS).length + 1)
   assert.ok(!sitemap.includes('/panchang/unknown'))
   assert.ok(robots.includes('Sitemap: https://chandrapanchang.app/sitemap.xml'))
 })
@@ -84,6 +84,7 @@ test('each main menu route contains a distinct snapshot and links to the other r
     panchang: /<h1>Daily Panchang<\/h1>[\s\S]*<dt>Tithi<\/dt>/,
     calendar: /<h1>Hindu Calendar<\/h1>[\s\S]*<tbody><tr>/,
     events: /<h1>Hindu Festivals, Vrats & Eclipses<\/h1>[\s\S]*<ul><li><time /,
+    muhurat: /<h1>Muhurat \(Muhurtam\)<\/h1>[\s\S]*Hyderabad · Telugu Amavasyant[\s\S]*Vivaham/,
   }
   const titles = new Set()
   for (const [screen, path] of Object.entries(APP_PATHS)) {
@@ -112,6 +113,7 @@ test('each app page has a dark background and shows its snapshot only with JavaS
     [APP_PATHS.panchang]: /<dt>Tithi<\/dt>/,
     [APP_PATHS.calendar]: /<tbody><tr>[\s\S]*<a href="\/downloads\/calendar-2027\//,
     [APP_PATHS.events]: /<ul><li><time /,
+    [APP_PATHS.muhurat]: /Full 2027 Hyderabad ceremony windows in IST[\s\S]*2027-12-31/,
   }
   for (const [path, content] of Object.entries(snapshots)) {
     const page = await readFile(new URL(`../dist${path === '/' ? '' : path}/index.html`, import.meta.url), 'utf8')
