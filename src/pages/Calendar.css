@@ -1,6 +1,6 @@
 /* Shared responsive shell for Calendar and Day View; Calendar content stays scoped. */
 .calendar-top-navigation { display: none; }
-.app-bottom-navigation { padding-inline: 8px; }
+.app-bottom-navigation { gap: var(--space-xs); padding-inline: 8px; }
 .app-bottom-navigation > a { flex: 1; min-width: 0; padding-inline: 4px; }
 .app-bottom-navigation > a > span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .calendar-datebar [aria-haspopup="dialog"] p { overflow-wrap: anywhere; }

@@ -164,7 +164,7 @@ export default function Muhurat({ settings }) {
   return <div className="muhurat-page">
     <header className="muhurat-heading">
       <div>
-        <h1 className="text-page-title">Muhurat <span>(Muhurtam)</span></h1>
+        <h1 className="text-page-title">Muhurat (Muhurtam)</h1>
         <p>{traditionLabel} · IST</p>
       </div>
       <div className="muhurat-location">
@@ -192,7 +192,7 @@ export default function Muhurat({ settings }) {
               <label className="muhurat-field">From <input className="muhurat-control" type="date" required={Boolean(to)} min={earliest} max={to || latest} value={from} onChange={event => setFrom(event.target.value)} /></label>
               <label className="muhurat-field">To <input className="muhurat-control" type="date" required={Boolean(from)} min={from || earliest} max={latest} value={to} onChange={event => setTo(event.target.value)} /></label>
             </div>
-            {(from || to || range) && <button type="button" className="muhurat-control muhurat-clear-dates" onClick={clearDates}>Clear dates</button>}
+            {(from || to || range) && <button type="button" className="muhurat-clear-dates" onClick={clearDates}>Clear dates</button>}
           </fieldset>
           <div className="muhurat-field muhurat-calendar-type">
             <label htmlFor="muhurat-calendar-type">Calendar type</label>
