@@ -129,6 +129,7 @@ export default function Muhurat({ settings }) {
   const [range, setRange] = useState(null)
   const [selection, setSelection] = useState(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const filtersToggleRef = useRef(null)
   const listButtonRef = useRef(null)
   const start = view === 'list' && range ? range.start : `${year}-01-01`
   const end = view === 'list' && range ? range.end : `${year}-12-31`
@@ -145,13 +146,19 @@ export default function Muhurat({ settings }) {
     setRange(null)
   }
 
-  function applyDates(event) {
+  function applyFilters(event) {
     event.preventDefault()
-    setRange({ start: from, end: to })
-    if (from.slice(0, 4) === to.slice(0, 4)) setYear(Number(from.slice(0, 4)))
-    setView('list')
+    const hasDateRange = Boolean(from && to)
+    if (hasDateRange) {
+      setRange({ start: from, end: to })
+      if (from.slice(0, 4) === to.slice(0, 4)) setYear(Number(from.slice(0, 4)))
+      setView('list')
+    }
     setFiltersOpen(false)
-    if (filtersOpen) listButtonRef.current?.focus()
+    if (filtersOpen) {
+      const focusTarget = hasDateRange ? listButtonRef : filtersToggleRef
+      focusTarget.current?.focus()
+    }
   }
 
   return <div className="muhurat-page">
@@ -171,14 +178,29 @@ export default function Muhurat({ settings }) {
 
     <div className="muhurat-layout">
       <aside className="muhurat-filters" aria-label="Muhurat filters">
-        <button type="button" className="muhurat-filter-toggle" aria-expanded={filtersOpen} aria-controls="muhurat-filter-panel"
+        <button ref={filtersToggleRef} type="button" className="muhurat-filter-toggle" aria-expanded={filtersOpen} aria-controls="muhurat-filter-panel"
           onClick={() => setFiltersOpen(open => !open)}>
           <span>Filters</span>
           <span className="muhurat-filter-summary">{ceremony === 'all' ? 'All occasions' : MUHURAT_CEREMONIES[ceremony][0]}</span>
           <ChevronDown size={16} aria-hidden="true" />
         </button>
-        <div className="muhurat-filter-panel" id="muhurat-filter-panel" data-expanded={filtersOpen}>
+        <form className="muhurat-filter-panel" id="muhurat-filter-panel" data-expanded={filtersOpen} onSubmit={applyFilters}>
           <h2 className="muhurat-filter-heading">Filters</h2>
+          <fieldset>
+            <legend>Date range</legend>
+            <div className="muhurat-date-fields">
+              <label className="muhurat-field">From <input className="muhurat-control" type="date" required={Boolean(to)} min={earliest} max={to || latest} value={from} onChange={event => setFrom(event.target.value)} /></label>
+              <label className="muhurat-field">To <input className="muhurat-control" type="date" required={Boolean(from)} min={from || earliest} max={latest} value={to} onChange={event => setTo(event.target.value)} /></label>
+            </div>
+            {(from || to || range) && <button type="button" className="muhurat-control muhurat-clear-dates" onClick={clearDates}>Clear dates</button>}
+          </fieldset>
+          <div className="muhurat-field muhurat-calendar-type">
+            <label htmlFor="muhurat-calendar-type">Calendar type</label>
+            <select id="muhurat-calendar-type" className="muhurat-control" value={tradition}
+              onChange={event => setCalendarChoice(event.target.value)}>
+              {Object.entries(MUHURAT_TRADITIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+            </select>
+          </div>
           <fieldset className="muhurat-ceremonies">
             <legend>Occasion type</legend>
             <label className="muhurat-occasion">
@@ -191,28 +213,8 @@ export default function Muhurat({ settings }) {
                 <span>{label} <span className="muhurat-sanskrit">({filterSanskritNames[id] ?? sanskrit})</span></span>
               </label>)}
           </fieldset>
-          <form className="muhurat-range" onSubmit={applyDates}>
-            <fieldset>
-              <legend>Date range</legend>
-              <div className="muhurat-date-fields">
-                <label className="muhurat-field">From <input className="muhurat-control" type="date" required min={earliest} max={to || latest} value={from} onChange={event => setFrom(event.target.value)} /></label>
-                <label className="muhurat-field">To <input className="muhurat-control" type="date" required min={from || earliest} max={latest} value={to} onChange={event => setTo(event.target.value)} /></label>
-              </div>
-            </fieldset>
-            <div className="muhurat-range-actions">
-              <button className="muhurat-control muhurat-apply" type="submit">Apply dates</button>
-              {(from || to || range) && <button type="button" className="muhurat-control" onClick={clearDates}>Clear dates</button>}
-            </div>
-          </form>
-          <div className="muhurat-field muhurat-calendar-type">
-            <label htmlFor="muhurat-calendar-type">Calendar type</label>
-            <select id="muhurat-calendar-type" className="muhurat-control" value={tradition}
-              onChange={event => setCalendarChoice(event.target.value)}>
-              {Object.entries(MUHURAT_TRADITIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-              <option disabled>Tamil Solar · Unavailable</option>
-            </select>
-          </div>
-        </div>
+          <button className="muhurat-control muhurat-apply" type="submit">Apply filters</button>
+        </form>
       </aside>
 
       <section className="muhurat-results" aria-label="Muhurat results">

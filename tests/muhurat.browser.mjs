@@ -20,16 +20,37 @@ try {
   const results = page.getByRole('region', { name: 'Muhurat results' })
   const occasion = name => filters.getByRole('radio', { name: new RegExp(`^${name} \\(`) })
   const all = filters.getByRole('radio', { name: 'All occasions', exact: true })
+  const apply = filters.getByRole('button', { name: 'Apply filters' })
   const year = results.getByLabel('Year', { exact: true })
   const view = results.getByRole('group', { name: 'Results view' })
+  const assertFilterOrder = async () => {
+    const [dateRange, calendarType, occasionType, button] = await Promise.all([
+      filters.getByRole('group', { name: 'Date range' }).boundingBox(),
+      filters.getByLabel('Calendar type').boundingBox(),
+      filters.getByRole('group', { name: 'Occasion type' }).boundingBox(),
+      apply.boundingBox(),
+    ])
+    assert.ok(dateRange.y < calendarType.y && calendarType.y < occasionType.y && occasionType.y + occasionType.height <= button.y)
+  }
   const [panelBox, resultsBox, yearBox, viewBox] = await Promise.all(
     [filters, results, year, view].map(locator => locator.boundingBox()),
   )
   assert.ok(panelBox.x + panelBox.width < resultsBox.x)
   assert.ok(yearBox.x > viewBox.x + viewBox.width && Math.abs(yearBox.y - viewBox.y) < 8)
+  await assertFilterOrder()
+  await filters.getByLabel('Calendar type').focus()
+  await page.keyboard.press('Tab')
+  assert.equal(await all.evaluate(element => document.activeElement === element), true)
+  await page.keyboard.press('Tab')
+  assert.equal(await apply.evaluate(element => document.activeElement === element), true)
   assert.equal(await page.getByText('Jump to', { exact: true }).count(), 0)
   assert.equal(await filters.getByLabel('Calendar type').inputValue(), 'telugu')
-  assert.equal(await filters.locator('select option:disabled').count(), 1)
+  assert.deepEqual(await filters.getByLabel('Calendar type').locator('option').evaluateAll(options =>
+    options.map(({ text, disabled }) => [text, disabled])), [
+    ['Telugu Amavasyant', false],
+    ['North Indian Purnimanta', false],
+    ['Tamil Solar', false],
+  ])
   assert.equal(await page.locator('.muhurat-month').count(), 12)
   assert.equal(await page.locator('.muhurat-day-match').count(), 118)
   assert.equal(await filters.getByRole('group', { name: 'Occasion type' }).getByRole('radio').count(), 9)
@@ -52,7 +73,7 @@ try {
   await all.check()
   await page.getByLabel('From', { exact: true }).fill('2026-12-30')
   await page.getByLabel('To', { exact: true }).fill('2027-01-01')
-  await page.getByRole('button', { name: 'Apply dates' }).click()
+  await page.getByRole('button', { name: 'Apply filters' }).click()
   assert.equal(await page.locator('.muhurat-list-row').count(), 2)
   assert.equal(await year.isVisible(), true)
   await occasion('First feeding').check()
@@ -165,7 +186,7 @@ try {
   await calendarType.selectOption('purnimanta')
   await filters.getByLabel('From', { exact: true }).fill('2027-01-01')
   await filters.getByLabel('To', { exact: true }).fill('2027-01-01')
-  await filters.getByRole('button', { name: 'Apply dates' }).click()
+  await filters.getByRole('button', { name: 'Apply filters' }).click()
   assert.equal(await page.locator('.muhurat-list-row').count(), 1)
 
   for (const [city, distinctDates, timing] of [
@@ -194,7 +215,7 @@ try {
   await occasion('Housewarming').check()
   await filters.getByLabel('From', { exact: true }).fill('2027-02-11')
   await filters.getByLabel('To', { exact: true }).fill('2027-02-11')
-  await filters.getByRole('button', { name: 'Apply dates' }).click()
+  await filters.getByRole('button', { name: 'Apply filters' }).click()
   assert.equal(await page.locator('.muhurat-list-row').count(), 1)
   await page.locator('.muhurat-list-row').click()
   await dialog.getByText('Thai 28 · Valarpirai · Panjami at sunrise', { exact: true }).waitFor()
@@ -243,11 +264,18 @@ try {
     assert.ok(mobileYear.x > mobileView.x + mobileView.width && Math.abs(mobileYear.y - mobileView.y) < 8)
     await toggle.click()
     assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+    await assertFilterOrder()
     await marriage.check()
+    await apply.click()
+    assert.equal(await view.getByRole('button', { name: 'Year', exact: true }).getAttribute('aria-pressed'), 'true')
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    assert.equal(await toggle.evaluate(element => document.activeElement === element), true)
+    await toggle.click()
     await filters.getByLabel('From', { exact: true }).fill('2027-02-10')
+    assert.equal(await filters.getByLabel('To', { exact: true }).evaluate(element => element.validity.valueMissing), true)
     await filters.getByLabel('To', { exact: true }).fill('2027-02-11')
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, `Open filters overflow at ${width}px`)
-    await filters.getByRole('button', { name: 'Apply dates' }).click()
+    await apply.click()
     const list = view.getByRole('button', { name: 'List', exact: true })
     assert.equal(await list.getAttribute('aria-pressed'), 'true')
     assert.equal(await list.evaluate(element => document.activeElement === element), true)
