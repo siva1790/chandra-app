@@ -596,6 +596,9 @@ pre .str { color: #4FAF7C; }
     </div>
   </figure>
   <p>When Muhurat places Filters and Results side by side, the column gap is 24px. Year and List both use 24px from the results summary to the first card or row. Date details use 8px from the timings to the source, 16px between ceremony cards, and 24px before the closing guidance.</p>
+  <p>Panchang and Muhurat share a centered 1120px page shell. At desktop widths, align the Chandra mark and page title to the same left edge. Align the right edge of the header menu control with the right edge of the content. Use 24px between the upcoming date shortcuts and the daily details on desktop.</p>
+  <p>Panchang places Upcoming events in the left column at 900px and above and below the date navigator at narrower widths. The section opens by default from 600px and collapses by default on smaller screens. Use 8px between shortcut rows and 24px between the date navigator, shortcuts, and daily details when stacked.</p>
+  <p>Show the next six distinct dates with events from today in IST, including today when it has an event. Keep their order stable while the user browses other dates. When a listed date passes, remove its row and add the next event date at the bottom.</p>
 
   <h2 class="sub">Implement and review</h2>
   <ol>

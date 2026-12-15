@@ -203,7 +203,7 @@ function App() {
   }
 
   return (
-    <div className={`min-h-screen responsive-app-shell ${screen === 'calendar' ? 'calendar-screen' : ''}`}>
+    <div className={`min-h-screen responsive-app-shell ${screen === 'calendar' ? 'calendar-screen' : ''} ${screen === 'panchang' || screen === 'muhurat' ? 'wide-app-shell' : ''}`}>
       <a href="#main-content" className="skip-link">Skip to content</a>
 
       {/* ── Persistent Top Bar ── */}
@@ -274,7 +274,10 @@ function App() {
         {screen === 'muhurat' && <Suspense fallback={<p role="status" className="px-4 py-6 text-sm text-chandra-text-secondary">Loading Muhurat…</p>}>
           <Muhurat settings={settings} />
         </Suspense>}
-        <div style={{ display: screen === 'panchang' ? 'block' : 'none' }}><Panchang location={settings} initialDate={globalDate} eventTarget={eventTarget} onDateChange={changePanchangDate} onLearn={navigateToLearn} /></div>
+        <div hidden={screen !== 'panchang'}>
+          <Panchang active={screen === 'panchang'} location={settings} initialDate={globalDate} todayKey={todayKey} eventTarget={eventTarget}
+            onDateChange={changePanchangDate} onLearn={navigateToLearn} onOpenEvents={event => navigateFromLink(event, 'events')} />
+        </div>
         <div style={{ display: screen === 'settings' ? 'block' : 'none' }}>
           <Settings
             onOpenSubscribe={ENABLE_SUBSCRIPTIONS ? () => setSheetOpen(true) : undefined}

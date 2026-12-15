@@ -44,6 +44,10 @@
 
 @media (min-width: 768px) {
   .responsive-app-shell .app-topbar { height: 72px; padding-inline: max(24px, calc((100% - 952px) / 2)); gap: 16px; }
+  .responsive-app-shell.wide-app-shell .app-topbar {
+    padding-inline: max(var(--wide-page-gutter), calc((100% - var(--wide-page-max)) / 2 + var(--wide-page-gutter)));
+    gap: var(--space-xs);
+  }
   .responsive-app-shell .calendar-top-navigation { display: flex; gap: 4px; margin-left: auto; }
   .calendar-top-navigation a { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding: 9px 10px; border-radius: var(--radius-control); color: var(--text-secondary); font-size: var(--type-control-size); }
   .calendar-top-navigation a:hover { background: var(--bg-elevated); }

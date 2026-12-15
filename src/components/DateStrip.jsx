@@ -13,7 +13,7 @@ import { indianDateKey, pickerDateFromKey } from '../civilDate.js'
  *                   'day'   — arrows step ±1 day   (Day View, Panchang)
  *                   'month' — arrows step ±1 month with day clamping (Calendar)
  */
-const DateStrip = ({ date, onDateChange, onPickerSelect, onTodaySelect, mode = 'day', monthOnly = false, responsive = false }) => {
+const DateStrip = ({ date, onDateChange, onPickerSelect, onTodaySelect, mode = 'day', monthOnly = false, responsive = false, dateButtonRef }) => {
   const [pickerOpen, setPickerOpen] = useState(false)
   const pickerTriggerRef = useRef(null)
   const stripRef = useRef(null)
@@ -73,6 +73,7 @@ const DateStrip = ({ date, onDateChange, onPickerSelect, onTodaySelect, mode = '
   function renderPicker(placement) {
     return (
       <button
+        ref={placement === 'date-strip-inline-picker' ? dateButtonRef : undefined}
         type="button"
         onClick={event => {
           pickerTriggerRef.current = event.currentTarget

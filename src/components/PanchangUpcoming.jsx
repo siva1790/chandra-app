@@ -1,0 +1,86 @@
+import { useId, useMemo, useState, useSyncExternalStore } from 'react'
+import { ChevronDown } from 'lucide-react'
+import { APP_PATHS } from '../appRoutes.js'
+import { getCalendarEvents } from '../calendarEvents.js'
+import { DAY_MS, indianDateKey, indianDayFromPicker, pickerDateFromKey } from '../civilDate.js'
+
+const TABLET_QUERY = '(min-width: 600px)'
+const UPCOMING_DATE_COUNT = 6
+const shortDate = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' })
+const fullDate = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
+
+function subscribeToLayout(onChange) {
+  const query = window.matchMedia(TABLET_QUERY)
+  query.addEventListener('change', onChange)
+  return () => query.removeEventListener('change', onChange)
+}
+
+const isWideLayout = () => window.matchMedia(TABLET_QUERY).matches
+
+function getUpcomingDates(todayKey, settings) {
+  const start = +indianDayFromPicker(pickerDateFromKey(todayKey))
+  const dates = []
+  // Bound the scan defensively if a future event catalog contains very sparse data.
+  for (let offset = 0; offset < 366 && dates.length < UPCOMING_DATE_COUNT; offset++) {
+    const key = indianDateKey(new Date(start + offset * DAY_MS))
+    const day = pickerDateFromKey(key)
+    const entries = getCalendarEvents(day, settings)
+    if (entries.length) dates.push({ key, day, entries })
+  }
+  return dates
+}
+
+export default function PanchangUpcoming({ todayKey, selectedDateKey, lat, lon, tradition, onSelectDate, onOpenEvents }) {
+  const contentId = useId()
+  const wide = useSyncExternalStore(subscribeToLayout, isWideLayout, () => false)
+  const layout = wide ? 'wide' : 'mobile'
+  const [expanded, setExpanded] = useState({ wide: true, mobile: false })
+  const open = expanded[layout]
+  const dates = useMemo(() => {
+    try {
+      return getUpcomingDates(todayKey, { lat, lon, calendarTradition: tradition })
+    } catch {
+      return null
+    }
+  }, [todayKey, lat, lon, tradition])
+
+  return (
+    <aside className="panchang-upcoming rounded-card" aria-label="Upcoming events">
+      <h2>
+        <button type="button" className="panchang-upcoming-toggle rounded-control"
+          aria-expanded={open} aria-controls={contentId}
+          onClick={() => setExpanded(previous => ({ ...previous, [layout]: !open }))}>
+          <span>Upcoming events</span>
+          {dates?.length > 0 && <span className="panchang-upcoming-count">{dates.length} {dates.length === 1 ? 'date' : 'dates'}</span>}
+          <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
+        </button>
+      </h2>
+      <div id={contentId} hidden={!open}>
+        {!dates?.length ? (
+          <p className="text-support text-chandra-text-secondary">
+            {dates ? 'No upcoming events found.' : 'Upcoming events could not be loaded.'}
+          </p>
+        ) : (
+          <ul className="panchang-upcoming-list">
+            {dates.map(({ key, day, entries }) => (
+              <li key={key}>
+                <button type="button" className="panchang-upcoming-date rounded-control" aria-current={key === selectedDateKey ? 'date' : undefined}
+                  aria-label={fullDate.format(day) + ': ' + entries.map(event => event.name + (event.eclipse ? ' (global)' : '')).join(', ')}
+                  onClick={() => {
+                    if (!wide) setExpanded(previous => ({ ...previous, mobile: false }))
+                    onSelectDate(day, !wide)
+                  }}>
+                  <time dateTime={key}>{shortDate.format(day)}</time>
+                  <span>
+                    {entries.map(event => <span key={event.key}>{event.name}{event.eclipse && ' (global)'}</span>)}
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <a className="panchang-upcoming-events rounded-control" href={APP_PATHS.events} onClick={onOpenEvents}>View all events</a>
+      </div>
+    </aside>
+  )
+}

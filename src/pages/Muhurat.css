@@ -1,4 +1,4 @@
-.muhurat-page { max-width: 1120px; margin: 0 auto; padding: 24px 16px; }
+.muhurat-page { max-width: var(--wide-page-max); margin: 0 auto; padding: var(--space-lg) var(--wide-page-gutter); }
 .muhurat-heading, .muhurat-month-header, .muhurat-dialog-heading {
   display: flex;
   justify-content: space-between;

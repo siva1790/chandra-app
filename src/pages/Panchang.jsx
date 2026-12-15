@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { eclipseTypeLabel, lunarTotalityLabel } from '../eclipseUtils'
 import DateStrip from '../components/DateStrip'
 import { getAdditionalTithi, getLunarMonthLabels, getPanchang } from '../panchangCalculations.js'
@@ -11,6 +11,7 @@ import { DAY_MS, INDIA_OFFSET_MINUTES, indianDateKey, indianDayFromPicker, picke
 import { getTithiAtSunrise } from '../moonUtils.js'
 import PanchangPreferences from '../components/PanchangPreferences.jsx'
 import PanchangMoon from '../components/PanchangMoon.jsx'
+import PanchangUpcoming from '../components/PanchangUpcoming.jsx'
 import PanchangIcon from '../components/PanchangIcon.jsx'
 import CityPageLinks from '../components/CityPageLinks.jsx'
 import Button from '../components/ui/Button.jsx'
@@ -42,8 +43,9 @@ const DEFAULT_SECTIONS = {
 
 // ── Component ─────────────────────────────────────────────────────
 
-const Panchang = ({ location, initialDate, eventTarget, onDateChange, onLearn }) => {
+const Panchang = ({ active, location, initialDate, todayKey, eventTarget, onDateChange, onLearn, onOpenEvents }) => {
   const [fallbackDate, setFallbackDate] = useState(() => pickerDateFromKey(indianDateKey()))
+  const datePickerRef = useRef(null)
   const selectedDate = initialDate || fallbackDate
   const [sections, setSections] = useState(() => {
     try {
@@ -83,7 +85,8 @@ const Panchang = ({ location, initialDate, eventTarget, onDateChange, onLearn })
         return { panchang: null, lunarMonths: null, events: [], additionalTithi: null, error }
     }
   }, [selectedDate, lat, lon, tradition])
-  const isToday = indianDateKey(indianDayFromPicker(selectedDate)) === indianDateKey()
+  const selectedDateKey = indianDateKey(indianDayFromPicker(selectedDate))
+  const isToday = selectedDateKey === todayKey
   const eclipseEvent = events.find(event => event.eclipse)
   const eclipse = eclipseEvent?.eclipse
   const festivals = events.filter(event => !event.eclipse)
@@ -120,12 +123,12 @@ const Panchang = ({ location, initialDate, eventTarget, onDateChange, onLearn })
   }
 
   return (
-    <div className="panchang-page min-h-screen px-4 py-8 pb-28 max-w-md mx-auto">
+    <div className="panchang-page wide-app-page min-h-screen pb-28 mx-auto">
 
       {/* Header */}
       <header className="panchang-home-header">
       <div className="panchang-heading">
-        <h1 tabIndex={-1} className="mb-1 text-chandra-gold text-page-title" data-calendar-event>
+        <h1 tabIndex={-1} className="mb-1 text-chandra-text-primary text-page-title" data-calendar-event>
           Panchang
         </h1>
         <p className="text-sm text-chandra-text-secondary">Your daily Hindu almanac</p>
@@ -133,8 +136,18 @@ const Panchang = ({ location, initialDate, eventTarget, onDateChange, onLearn })
       <PanchangPreferences />
       </header>
 
-      {/* Date Navigator */}
-      <DateStrip date={selectedDate} onDateChange={changeDate} mode="day" responsive />
+      <div className="panchang-layout">
+      <div className="panchang-date-navigator">
+        <DateStrip date={selectedDate} onDateChange={changeDate} mode="day" responsive dateButtonRef={datePickerRef} />
+      </div>
+      {active && <PanchangUpcoming todayKey={todayKey} selectedDateKey={selectedDateKey} lat={lat} lon={lon} tradition={tradition}
+        onOpenEvents={onOpenEvents} onSelectDate={(date, moveFocus) => {
+          changeDate(date)
+          if (moveFocus) {
+            datePickerRef.current?.focus({ preventScroll: true })
+            datePickerRef.current?.scrollIntoView({ block: 'nearest' })
+          }
+        }} />}
 
       {panchang ? (
         <div className="panchang-content">
@@ -455,12 +468,13 @@ const Panchang = ({ location, initialDate, eventTarget, onDateChange, onLearn })
           </div>
         </div>
       ) : (
-        <div aria-live="polite" aria-busy={!error || undefined} className="mt-20 text-center text-chandra-text-secondary">
+        <div aria-live="polite" aria-busy={!error || undefined} className="panchang-content mt-20 text-center text-chandra-text-secondary">
           <PanchangIcon size={36} aria-hidden="true" className="mx-auto mb-4 text-chandra-gold/45" />
           <p role="alert">{error ? 'Could not calculate Panchang for this date. Please try again or choose another date.' : 'Calculating Panchang...'}</p>
           {error && <Button className="mt-4" onClick={() => changeDate(new Date(selectedDate))}>Try again</Button>}
         </div>
       )}
+      </div>
       <footer className="panchang-footer"><span>Calculated for {location?.city || 'Bengaluru'}</span><span>Chandra · Indian Moon Tracker</span></footer>
     </div>
   )
