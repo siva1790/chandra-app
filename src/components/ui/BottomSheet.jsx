@@ -43,10 +43,11 @@ const BottomSheet = ({
   useEffect(() => {
     if (open) {
       hasBeenOpen.current = true
-      window.requestAnimationFrame(() => {
+      const focusFrame = window.requestAnimationFrame(() => {
         const first = sheetRef.current?.querySelector('button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])')
         first?.focus()
       })
+      return () => window.cancelAnimationFrame(focusFrame)
     } else if (hasBeenOpen.current) {
       triggerRef?.current?.focus()
     }
@@ -68,7 +69,7 @@ const BottomSheet = ({
         aria-label={labelledBy ? undefined : title}
         aria-labelledby={labelledBy}
         aria-hidden={open ? undefined : 'true'}
-        {...(!open && { inert: '' })}
+        inert={!open}
         className={[
           'fixed bottom-0 left-0 right-0 z-50 max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-t-dialog border-t border-white/10 bg-chandra-bg-surface shadow-[0_8px_24px_rgba(0,0,0,0.6)]',
           'transition-transform duration-300 ease-out',

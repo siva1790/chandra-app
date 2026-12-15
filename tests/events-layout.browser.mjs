@@ -26,6 +26,7 @@ try {
   assert.equal(await picker.count(), 1)
   await page.keyboard.press('Escape')
   await dialog.waitFor({ state: 'hidden' })
+  await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
   assert.equal(await stacked.evaluate(button => button === document.activeElement), true)
   await page.keyboard.press('Tab')
   const previous = events.getByRole('button', { name: 'Previous month' })
