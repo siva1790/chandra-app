@@ -85,9 +85,15 @@ const DateStrip = ({ date, onDateChange, onPickerSelect, onTodaySelect, mode = '
       >
         <p className="text-center text-body font-semibold text-chandra-text-primary">
           {responsive && mode === 'day' ? <>
-            <span className="date-strip-weekday">{date.toLocaleDateString('en-IN', { weekday: 'long' })}</span>
-            <span className="date-strip-comma">, </span>
-            <span>{date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            <span className="date-strip-full">
+              <span className="date-strip-weekday">{date.toLocaleDateString('en-IN', { weekday: 'long' })}</span>
+              <span className="date-strip-comma">, </span>
+              <span>{date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            </span>
+            <span className="date-strip-compact hidden" aria-hidden="true">
+              <span className="block">{date.toLocaleDateString('en-IN', { weekday: 'short' })}</span>
+              {date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+            </span>
           </> : label}
         </p>
         {isToday && !responsive && <p className="text-xs text-chandra-gold">Today</p>}
