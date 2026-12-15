@@ -5,18 +5,22 @@ import { getKaranaFromPhase, getDailyTimingRanges, getMoonSiderealLongitude, get
 import { getLunarMonthLabels } from './panchangCalculations.js'
 import { getSunriseForDate, getSunsetForDate } from './moonUtils.js'
 import { cities } from './cities.js'
+import { multiTraditionMuhuratLocations } from './muhuratLocations.js'
 
 const MINUTE = 60_000
 const RAD = Math.PI / 180
 const YEAR_START = Date.parse('2027-01-01T00:00:00+05:30')
 const YEAR_END = Date.parse('2028-01-01T00:00:00+05:30')
 
-export const teluguMuhuratLocations = Object.fromEntries([
-  ...cities.filter(({ name }) => ['Hyderabad', 'Visakhapatnam'].includes(name)),
-  { name: 'Vijayawada', lat: 16.5062, lon: 80.6480 },
-  { name: 'Tirupati', lat: 13.6355, lon: 79.4236 },
-  { name: 'Warangal', lat: 17.9821, lon: 79.5971 },
-].map(({ name, lat, lon }) => [name, { lat, lon }]))
+export const teluguMuhuratLocations = {
+  ...Object.fromEntries([
+    ...cities.filter(({ name }) => ['Hyderabad', 'Visakhapatnam'].includes(name)),
+    { name: 'Vijayawada', lat: 16.5062, lon: 80.6480 },
+    { name: 'Tirupati', lat: 13.6355, lon: 79.4236 },
+    { name: 'Warangal', lat: 17.9821, lon: 79.5971 },
+  ].map(({ name, lat, lon }) => [name, { lat, lon }])),
+  ...multiTraditionMuhuratLocations,
+}
 
 // Telugu planning profile. Numbers are one-based lunar days and zero-based
 // zodiac signs and nakshatras. See docs/telugu-muhurat-calculation.md.

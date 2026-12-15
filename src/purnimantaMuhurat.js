@@ -1,10 +1,14 @@
 import { calculateMuhurat2027 } from './teluguMuhurat.js'
 import { cities } from './cities.js'
+import { multiTraditionMuhuratLocations } from './muhuratLocations.js'
 
 const supportedCities = new Set(['Ujjain', 'Delhi', 'Varanasi', 'Patna', 'Jaipur'])
-export const purnimantaMuhuratLocations = Object.fromEntries(
-  cities.filter(({ name }) => supportedCities.has(name)).map(({ name, lat, lon }) => [name, { lat, lon }]),
-)
+export const purnimantaMuhuratLocations = {
+  ...Object.fromEntries(
+    cities.filter(({ name }) => supportedCities.has(name)).map(({ name, lat, lon }) => [name, { lat, lon }]),
+  ),
+  ...multiTraditionMuhuratLocations,
+}
 
 // North Indian planning rules for the supported cities. Month filters use Purnimanta names.
 // Lunar days are one-based. Nakshatras and rising signs are zero-based.

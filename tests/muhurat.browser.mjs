@@ -14,7 +14,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1200, height: 900 }, timezoneId: 'America/Los_Angeles' })
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
-  await page.goto(base + '/muhurat')
+  await page.goto(base + '/muhurat?city=hyderabad')
   await page.getByRole('heading', { name: 'Muhurat (Muhurtam)' }).waitFor()
   const filters = page.getByRole('complementary', { name: 'Muhurat filters' })
   const results = page.getByRole('region', { name: 'Muhurat results' })
@@ -97,7 +97,7 @@ try {
   await page.getByRole('button', { name: /10 March 2027.*Marriage/ }).click()
   await dialog.getByText('Vijayawada · Telugu Amavasyant · IST').waitFor()
   await dialog.getByRole('button', { name: 'Close' }).click()
-  await page.getByLabel('Ceremony city').selectOption('Bengaluru')
+  await page.getByLabel('Ceremony city').selectOption('Kolkata')
   await page.getByText('Muhurat coverage is unavailable for this selection.').waitFor()
   assert.equal(await page.locator('.muhurat-day-match').count(), 0)
   assert.deepEqual(errors, [])
@@ -224,7 +224,8 @@ try {
   await dialog.getByText(/12:28 AM.*2:40 AM.*12 Feb/).waitFor()
   await dialog.getByRole('button', { name: 'Close' }).click()
   await calendarType.selectOption('purnimanta')
-  await results.getByText('Muhurat coverage is unavailable for this selection.').waitFor()
+  await results.getByText(/Full 2027 coverage for Chennai/).waitFor()
+  assert.equal(await page.locator('.muhurat-list-row').count(), 1)
   await calendarType.selectOption('tamil')
   await results.getByText(/Full 2027 coverage for Chennai/).waitFor()
   assert.equal(await page.locator('.muhurat-list-row').count(), 1)
@@ -252,6 +253,24 @@ try {
   assert.equal(await calendarType.inputValue(), 'tamil')
   assert.equal(await page.locator('.muhurat-month').count(), 12)
   assert.equal(await page.locator('.muhurat-day-match').count(), 109)
+
+  for (const [city, defaultTradition, dateCounts] of [
+    ['Bengaluru', 'telugu', { telugu: 118, purnimanta: 134, tamil: 109 }],
+    ['Chennai', 'tamil', { telugu: 119, purnimanta: 136, tamil: 110 }],
+    ['Mumbai', 'telugu', { telugu: 120, purnimanta: 135, tamil: 111 }],
+    ['Pune', 'telugu', { telugu: 121, purnimanta: 135, tamil: 111 }],
+    ['Delhi', 'purnimanta', { telugu: 118, purnimanta: 135, tamil: 112 }],
+  ]) {
+    await page.goto(base + '/muhurat?city=' + city.toLowerCase())
+    await results.getByText(new RegExp('Full 2027 coverage for ' + city)).waitFor()
+    assert.equal(await page.getByLabel('Ceremony city').inputValue(), city)
+    assert.equal(await calendarType.inputValue(), defaultTradition)
+    for (const [tradition, count] of Object.entries(dateCounts)) {
+      await calendarType.selectOption(tradition)
+      await results.getByText(new RegExp('Full 2027 coverage for ' + city)).waitFor()
+      assert.equal(await page.locator('.muhurat-day-match').count(), count, city + ' ' + tradition)
+    }
+  }
 
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 850 })

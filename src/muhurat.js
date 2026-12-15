@@ -11,8 +11,10 @@ export const MUHURAT_TRADITIONS = {
 export const MUHURAT_YEARS = [2026, 2027]
 export const MUHURAT_DEFAULT_CITY = 'Hyderabad'
 const annualCalendars = { telugu: TELUGU_MUHURAT_2027, purnimanta: PURNIMANTA_MUHURAT_2027, tamil: TAMIL_MUHURAT_2027 }
+const preferredTraditions = new Map([['Chennai', 'tamil'], ['Delhi', 'purnimanta']])
 export const MUHURAT_CITIES = [...new Set(Object.values(annualCalendars).flatMap(Object.keys))].sort()
 export const getMuhuratTraditionForCity = city =>
+  preferredTraditions.get(city) ??
   Object.keys(annualCalendars).find(tradition => Object.hasOwn(annualCalendars[tradition], city)) ?? 'telugu'
 export const getMuhuratCitiesForTradition = tradition => Object.keys(annualCalendars[tradition] ?? {})
 export const getMuhuratTraditionLabel = (tradition, city) =>
