@@ -98,8 +98,8 @@ try {
   await dialog.getByText('Vijayawada · Telugu Amavasyant · IST').waitFor()
   await dialog.getByRole('button', { name: 'Close' }).click()
   await page.getByLabel('Ceremony city').selectOption('Kolkata')
-  await page.getByText('Muhurat coverage is unavailable for this selection.').waitFor()
-  assert.equal(await page.locator('.muhurat-day-match').count(), 0)
+  await results.getByText(/Full 2027 coverage for Kolkata/).waitFor()
+  assert.equal(await page.locator('.muhurat-day-match').count(), 53)
   assert.deepEqual(errors, [])
 
   await page.getByLabel('Ceremony city').selectOption('Hyderabad')
@@ -182,7 +182,7 @@ try {
   await dialog.getByRole('button', { name: 'Close' }).click()
   await calendarType.selectOption('telugu')
   assert.equal(await page.getByLabel('Ceremony city').inputValue(), 'Ujjain')
-  await results.getByText('Muhurat coverage is unavailable for this selection.').waitFor()
+  await results.getByText(/Full 2027 coverage for Ujjain/).waitFor()
   await calendarType.selectOption('purnimanta')
   await filters.getByLabel('From', { exact: true }).fill('2027-01-01')
   await filters.getByLabel('To', { exact: true }).fill('2027-01-01')
@@ -269,6 +269,19 @@ try {
       await calendarType.selectOption(tradition)
       await results.getByText(new RegExp('Full 2027 coverage for ' + city)).waitFor()
       assert.equal(await page.locator('.muhurat-day-match').count(), count, city + ' ' + tradition)
+    }
+  }
+
+  const cityPicker = page.getByLabel('Ceremony city')
+  const allCityOptions = await cityPicker.locator('option').evaluateAll(options =>
+    options.map(option => option.value))
+  assert.equal(allCityOptions.length, 36)
+  for (const city of allCityOptions) {
+    await cityPicker.selectOption(city)
+    for (const tradition of ['telugu', 'purnimanta', 'tamil']) {
+      await calendarType.selectOption(tradition)
+      await results.getByText(`Full 2027 coverage for ${city}.`, { exact: false }).waitFor()
+      assert.ok(await page.locator('.muhurat-day-match').count() > 0, city + ' ' + tradition)
     }
   }
 

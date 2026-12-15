@@ -1,11 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { filterMuhurat, formatMuhuratTime, getMuhuratCoverage, getMuhuratTraditionForCity, MUHURAT_CEREMONIES } from '../src/muhurat.js'
-import { calculateTeluguMuhurat2027, teluguMuhuratLocations } from '../src/teluguMuhurat.js'
+import { filterMuhurat, formatMuhuratTime, getMuhuratCoverage, getMuhuratTraditionForCity, MUHURAT_CEREMONIES, MUHURAT_CITIES, MUHURAT_TRADITIONS } from '../src/muhurat.js'
+import { muhuratLocations } from '../src/muhuratLocations.js'
+import { calculateTeluguMuhurat2027 } from '../src/teluguMuhurat.js'
 import { TELUGU_MUHURAT_2027 } from '../src/teluguMuhurat2027.js'
 import { calculatePurnimantaMuhurat2027 } from '../src/purnimantaMuhurat.js'
 import { PURNIMANTA_MUHURAT_2027 } from '../src/purnimantaMuhurat2027.js'
-import { calculateTamilMuhurat2027, tamilMuhuratLocations } from '../src/tamilMuhurat.js'
+import { calculateTamilMuhurat2027 } from '../src/tamilMuhurat.js'
 import { TAMIL_MUHURAT_2027 } from '../src/tamilMuhurat2027.js'
 import { getTamilSolarDate } from '../src/tamilSolarCalendar.js'
 import { INDIA_OFFSET_MINUTES, indianDateKey } from '../src/civilDate.js'
@@ -86,7 +87,7 @@ for (const [city, expected] of Object.entries({
         assert.equal(items[0].id, ceremony)
         assert.equal(items[0].source.calculated, true)
         assert.equal(items[0].source.url, undefined)
-        const { lat, lon } = teluguMuhuratLocations[city]
+        const { lat, lon } = muhuratLocations[city]
         const localDate = new Date(date + 'T00:00:00+05:30')
         const sunrise = +getSunriseForDate(localDate, lat, lon, INDIA_OFFSET_MINUTES)
         const sunset = +getSunsetForDate(localDate, lat, lon, INDIA_OFFSET_MINUTES)
@@ -121,7 +122,8 @@ test('annual coverage includes all calculation cities and distinguishes earlier 
   assert.equal(getMuhuratCoverage({ ...vijayawada, start: '2026-12-30' }), 'partial')
   assert.equal(getMuhuratCoverage({ ...annual, start: '2026-01-01', end: '2026-12-31' }), 'examples')
   assert.equal(getMuhuratCoverage({ ...annual, city: 'Bengaluru' }), 'annual')
-  assert.equal(getMuhuratCoverage({ ...annual, city: 'Kolkata' }), 'unavailable')
+  assert.equal(getMuhuratCoverage({ ...annual, city: 'Kolkata' }), 'annual')
+  assert.equal(getMuhuratCoverage({ ...annual, city: 'Unknown city' }), 'unavailable')
   const visakhapatnam = { ...annual, city: 'Visakhapatnam' }
   assert.equal(filterMuhurat(visakhapatnam).size, 118)
   assert.equal(getMuhuratCoverage(visakhapatnam), 'annual')
@@ -145,7 +147,8 @@ test('ceremony and city filters apply to the inclusive IST date range', () => {
   assert.match(formatMuhuratTime(options.start, firstTime('Tirupati')), /8:04 AM.*8:30 AM/)
   assert.match(formatMuhuratTime(options.start, firstTime('Warangal')), /8:07 AM.*8:30 AM/)
   assert.match(formatMuhuratTime(options.start, firstTime('Bengaluru')), /8:11 AM.*8:37 AM/)
-  assert.equal(firstTime('Kolkata'), undefined)
+  assert.match(formatMuhuratTime(options.start, firstTime('Kolkata')), /7:36 AM.*7:55 AM/)
+  assert.equal(firstTime('Unknown city'), undefined)
   const namingOptions = { ceremony: 'naming', start: '2027-01-15', end: '2027-01-15' }
   const namingTime = city => filterMuhurat({ ...namingOptions, city }).get(namingOptions.start)[0].times[0]
   assert.match(formatMuhuratTime(namingOptions.start, namingTime('Vijayawada')), /8:32 AM.*8:54 AM/)
@@ -174,6 +177,24 @@ test('generated calendar matches the independent rule engine', () => {
   assert.deepEqual(calculateTamilMuhurat2027(), TAMIL_MUHURAT_2027)
 })
 
+test('all 36 cities have 2027 windows for every ceremony in each tradition', () => {
+  assert.equal(MUHURAT_CITIES.length, 36)
+  assert.deepEqual(MUHURAT_CITIES, Object.keys(muhuratLocations).sort())
+  for (const city of MUHURAT_CITIES) {
+    for (const tradition of Object.keys(MUHURAT_TRADITIONS)) {
+      const options = { ...annual, city, tradition }
+      assert.equal(getMuhuratCoverage(options), 'annual')
+      const days = filterMuhurat(options)
+      const ceremonies = new Set([...days.values()].flat().map(entry => entry.id))
+      assert.deepEqual(ceremonies, new Set(Object.keys(MUHURAT_CEREMONIES)), `${city} ${tradition}`)
+      const priorYear = { ...options, start: '2026-01-01', end: '2026-12-31' }
+      const hasExamples = city === 'Hyderabad' && tradition === 'telugu'
+      assert.equal(getMuhuratCoverage(priorYear), hasExamples ? 'examples' : 'unavailable')
+      assert.equal(filterMuhurat(priorYear).size > 0, hasExamples)
+    }
+  }
+})
+
 for (const [city, distinctDates, expected, overnight] of [
   ['Chennai', 110, [[23, 41], [64, 138], [20, 42], [43, 72], [40, 51], [64, 143], [17, 27], [11, 20]], /12:28 AM.*2:40 AM.*12 Feb/],
   ['Madurai', 109, [[23, 40], [63, 140], [18, 40], [43, 73], [39, 50], [64, 143], [17, 27], [11, 20]], /12:32 AM.*2:43 AM.*12 Feb/],
@@ -183,7 +204,6 @@ for (const [city, distinctDates, expected, overnight] of [
   assert.equal(getMuhuratTraditionForCity(city), 'tamil')
   assert.equal(getMuhuratCoverage(options), 'annual')
   assert.equal(getMuhuratCoverage({ ...options, start: '2026-01-01', end: '2026-12-31' }), 'unavailable')
-  assert.equal(filterMuhurat({ ...options, tradition: 'telugu' }).size, city === 'Chennai' ? 119 : 0)
   assert.equal(filterMuhurat(options).size, distinctDates)
   const counts = Object.keys(MUHURAT_CEREMONIES).map(ceremony => {
     const dates = filterMuhurat({ ...options, ceremony })
@@ -196,7 +216,7 @@ for (const [city, distinctDates, expected, overnight] of [
   for (const ceremony of ['marriage', 'housewarming']) {
     const dates = filterMuhurat({ ...options, ceremony })
     for (const date of dates.keys()) {
-      const tamilDate = getTamilSolarDate(new Date(date + 'T00:00:00+05:30'), tamilMuhuratLocations[city])
+      const tamilDate = getTamilSolarDate(new Date(date + 'T00:00:00+05:30'), muhuratLocations[city])
       assert.ok(!['Aadi', 'Purattasi', 'Margazhi'].includes(tamilDate.month))
       assert.notEqual(tamilDate.day, 1)
     }
@@ -216,8 +236,7 @@ test('Ujjain has independent Purnimanta coverage across 2027', () => {
   }
   assert.equal(getMuhuratCoverage(ujjain), 'annual')
   assert.equal(getMuhuratCoverage({ ...ujjain, year: 2026, start: '2026-01-01', end: '2026-12-31' }), 'unavailable')
-  assert.equal(filterMuhurat({ ...ujjain, tradition: 'telugu' }).size, 0)
-  assert.equal(filterMuhurat({ ...ujjain, city: 'Hyderabad' }).size, 0)
+  assert.equal(getMuhuratTraditionForCity('Ujjain'), 'purnimanta')
   assert.equal(filterMuhurat(ujjain).size, 134)
   for (const [ceremony, counts] of Object.entries(expected)) {
     const dates = filterMuhurat({ ...ujjain, ceremony })
@@ -249,7 +268,7 @@ for (const [city, distinctDates, expected, overnight] of [
     const options = { ...annual, city, tradition: 'purnimanta' }
     assert.equal(getMuhuratCoverage(options), 'annual')
     assert.equal(filterMuhurat(options).size, distinctDates)
-    assert.equal(filterMuhurat({ ...options, tradition: 'telugu' }).size, city === 'Delhi' ? 118 : 0)
+    assert.equal(getMuhuratTraditionForCity(city), 'purnimanta')
     const actual = Object.keys(MUHURAT_CEREMONIES).map(ceremony => {
       const dates = filterMuhurat({ ...options, ceremony })
       let count = 0

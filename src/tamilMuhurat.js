@@ -1,15 +1,6 @@
-import { cities } from './cities.js'
 import { getTamilSolarDate } from './tamilSolarCalendar.js'
 import { calculateMuhurat2027 } from './teluguMuhurat.js'
-import { multiTraditionMuhuratLocations } from './muhuratLocations.js'
-
-export const tamilMuhuratLocations = {
-  ...Object.fromEntries([
-    ...cities.filter(({ name }) => name === 'Chennai' || name === 'Coimbatore'),
-    { name: 'Madurai', lat: 9.9252, lon: 78.1198 },
-  ].map(({ name, lat, lon }) => [name, { lat, lon }])),
-  ...multiTraditionMuhuratLocations,
-}
+import { muhuratLocations } from './muhuratLocations.js'
 
 // The Tamil solar date follows the local sunset ingress convention.
 const CLOSED_MONTHS = new Set(['Aadi', 'Purattasi', 'Margazhi'])
@@ -97,5 +88,5 @@ const TAMIL_RULES = {
 }
 
 export function calculateTamilMuhurat2027() {
-  return calculateMuhurat2027(tamilMuhuratLocations, TAMIL_RULES, { getRegionalDate: getTamilSolarDate })
+  return calculateMuhurat2027(muhuratLocations, TAMIL_RULES, { getRegionalDate: getTamilSolarDate })
 }

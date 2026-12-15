@@ -1,8 +1,7 @@
-import { useState, useEffect, useRef } from 'react'
+import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import './index.css'
 import Calendar from './pages/Calendar'
 import Events from './pages/Events'
-import Muhurat from './pages/Muhurat'
 import Panchang from './pages/Panchang'
 import Settings from './pages/Settings'
 import Learn from './pages/Learn'
@@ -18,6 +17,8 @@ import PanchangIcon from './components/PanchangIcon.jsx'
 import EventsIcon from './components/EventsIcon.jsx'
 import HeaderMenu from './components/HeaderMenu.jsx'
 import { Bell, Calendar as CalendarIcon, Clock, Settings as SettingsIcon } from 'lucide-react'
+
+const Muhurat = lazy(() => import('./pages/Muhurat'))
 
 const NAV_ITEMS = [
   { id: 'panchang', label: 'Panchang', Icon: PanchangIcon },
@@ -270,7 +271,9 @@ function App() {
       >
         <div style={{ display: screen === 'calendar' ? 'block' : 'none' }}><Calendar active={screen === 'calendar'} selectedDate={globalDate} todayKey={todayKey} onDateChange={setGlobalDate} onSelectDate={navigateToPanchang} /></div>
         <div hidden={screen !== 'events'}><Events active={screen === 'events'} todayKey={todayKey} onSelectDate={navigateToPanchang} /></div>
-        {screen === 'muhurat' && <Muhurat settings={settings} />}
+        {screen === 'muhurat' && <Suspense fallback={<p role="status" className="px-4 py-6 text-sm text-chandra-text-secondary">Loading Muhurat…</p>}>
+          <Muhurat settings={settings} />
+        </Suspense>}
         <div style={{ display: screen === 'panchang' ? 'block' : 'none' }}><Panchang location={settings} initialDate={globalDate} eventTarget={eventTarget} onDateChange={changePanchangDate} onLearn={navigateToLearn} /></div>
         <div style={{ display: screen === 'settings' ? 'block' : 'none' }}>
           <Settings

@@ -11,7 +11,11 @@ export const MUHURAT_TRADITIONS = {
 export const MUHURAT_YEARS = [2026, 2027]
 export const MUHURAT_DEFAULT_CITY = 'Hyderabad'
 const annualCalendars = { telugu: TELUGU_MUHURAT_2027, purnimanta: PURNIMANTA_MUHURAT_2027, tamil: TAMIL_MUHURAT_2027 }
-const preferredTraditions = new Map([['Chennai', 'tamil'], ['Delhi', 'purnimanta']])
+const preferredTraditions = new Map([
+  ['Chennai', 'tamil'], ['Coimbatore', 'tamil'], ['Madurai', 'tamil'],
+  ['Delhi', 'purnimanta'], ['Jaipur', 'purnimanta'], ['Patna', 'purnimanta'],
+  ['Ujjain', 'purnimanta'], ['Varanasi', 'purnimanta'],
+])
 export const MUHURAT_CITIES = [...new Set(Object.values(annualCalendars).flatMap(Object.keys))].sort()
 export const getMuhuratTraditionForCity = city =>
   preferredTraditions.get(city) ??
@@ -62,13 +66,15 @@ const toInstant = (date, clock) => {
   return new Date(midnight + (hours * 60 + minutes) * 60000)
 }
 
+export const hasMuhuratExamples = (city, tradition) => city === 'Hyderabad' && tradition === 'telugu'
+
 const records = Object.fromEntries(Object.entries(annualCalendars).map(([tradition, calendar]) => {
   return [tradition, Object.fromEntries(Object.entries(calendar).map(([city, ceremonies]) => {
     const source = { name: `Chandra · ${getMuhuratTraditionLabel(tradition, city)} planning rules`, calculated: true }
     const dates = Object.keys(MUHURAT_CEREMONIES).flatMap(id => ceremonies[id].map(
       ([date, times]) => [date, id, times, source],
     ))
-    if (tradition === 'telugu' && city === 'Hyderabad') dates.push(...hyderabadExamples.map(
+    if (hasMuhuratExamples(city, tradition)) dates.push(...hyderabadExamples.map(
       ([date, id, times]) => [date, id, times, exampleSources[id]],
     ))
     return [city, dates.sort(([a], [b]) => a.localeCompare(b))]
@@ -79,7 +85,7 @@ export function getMuhuratCoverage({ city, tradition = 'telugu', start, end }) {
   const first = '2027-01-01'
   const last = '2027-12-31'
   if (!getMuhuratCitiesForTradition(tradition).includes(city) || start > last) return 'unavailable'
-  if (end < first) return city === 'Hyderabad' ? 'examples' : 'unavailable'
+  if (end < first) return hasMuhuratExamples(city, tradition) ? 'examples' : 'unavailable'
   return start >= first && end <= last ? 'annual' : 'partial'
 }
 export function filterMuhurat({ city, tradition = 'telugu', ceremony = 'all', start, end }) {

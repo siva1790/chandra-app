@@ -44,6 +44,10 @@ export default defineConfig({
         ...Object.fromEntries(PUBLIC_PANCHANG_CITIES.map(city => [city.slug, `panchang/${city.slug}/index.html`])),
       },
       output: {
+        manualChunks(id) {
+          const match = id.match(/\/(telugu|purnimanta|tamil)Muhurat2027\.js$/)
+          if (match) return `muhurat-${match[1]}`
+        },
         entryFileNames: 'assets/[name]-[hash]-r2.js',
         chunkFileNames: 'assets/[name]-[hash]-r2.js',
         assetFileNames: 'assets/[name]-[hash]-r2[extname]',

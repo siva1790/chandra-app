@@ -4,12 +4,10 @@ import { cities } from '../cities.js'
 import { getPanchaAngaAtSunrise } from '../panchangAnga.js'
 import { getCalendarTithiName, getRegionalMonth } from '../regionalCalendar.js'
 import { INDIA_OFFSET_MINUTES } from '../civilDate.js'
-import { teluguMuhuratLocations } from '../teluguMuhurat.js'
-import { purnimantaMuhuratLocations } from '../purnimantaMuhurat.js'
-import { tamilMuhuratLocations } from '../tamilMuhurat.js'
+import { muhuratLocations } from '../muhuratLocations.js'
 import {
   filterMuhurat, formatMuhuratDate, formatMuhuratTime, getMuhuratCoverage,
-  getMuhuratCitiesForTradition, getMuhuratTraditionForCity, getMuhuratTraditionLabel,
+  getMuhuratCitiesForTradition, getMuhuratTraditionForCity, getMuhuratTraditionLabel, hasMuhuratExamples,
   MUHURAT_CEREMONIES, MUHURAT_CITIES, MUHURAT_DEFAULT_CITY, MUHURAT_TRADITIONS, MUHURAT_YEARS,
 } from '../muhurat.js'
 import './Muhurat.css'
@@ -22,7 +20,6 @@ const filterSanskritNames = {
   firstHaircut: 'Chudakarana / Chaulam',
 }
 const cityNames = [...new Set([...MUHURAT_CITIES, ...cities.map(city => city.name)])].sort()
-const muhuratLocations = { telugu: teluguMuhuratLocations, purnimanta: purnimantaMuhuratLocations, tamil: tamilMuhuratLocations }
 const earliest = `${MUHURAT_YEARS[0]}-01-01`
 const latest = `${MUHURAT_YEARS.at(-1)}-12-31`
 
@@ -61,7 +58,7 @@ function MuhuratDetails({ selection, city, tradition, onClose }) {
   const { date, entries, trigger } = selection
   const tamil = tradition === 'tamil'
   const location = {
-    ...muhuratLocations[tradition][city],
+    ...muhuratLocations[city],
     utcOffsetMinutes: INDIA_OFFSET_MINUTES,
     calendarSystem: tradition === 'purnimanta' ? 'Purnimant' : 'Amavasyant',
   }
@@ -239,7 +236,7 @@ export default function Muhurat({ settings }) {
           {view === 'list' && range && <p>{formatMuhuratDate(range.start)} to {formatMuhuratDate(range.end)}</p>}
           {coverage === 'annual' && <p>Full 2027 coverage for {city}. Chandra calculates all eight ceremonies using {traditionLabel} planning rules.</p>}
           {coverage === 'examples' && <p>2026 contains selected examples.</p>}
-          {coverage === 'partial' && <p>Full coverage applies to 2027. {city === 'Hyderabad' ? '2026 contains selected examples.' : '2026 has no verified data for this city.'}</p>}
+          {coverage === 'partial' && <p>Full coverage applies to 2027. {hasMuhuratExamples(city, tradition) ? '2026 contains selected examples.' : '2026 data is unavailable for this selection.'}</p>}
           {coverage === 'unavailable' && <p>Muhurat coverage is unavailable for this selection.</p>}
           {coverage === 'unavailable' && !supportedCities.includes(city) && <p>{traditionLabel} is available for {supportedCities.join(', ')}.</p>}
           {view === 'year' && <p className="muhurat-legend"><span aria-hidden="true">•</span> Muhurat available. A number shows how many ceremonies match.</p>}
