@@ -16,6 +16,7 @@ import { indianDateKey, pickerDateFromKey } from '../civilDate.js'
 const DateStrip = ({ date, onDateChange, onPickerSelect, onTodaySelect, mode = 'day', monthOnly = false, responsive = false }) => {
   const [pickerOpen, setPickerOpen] = useState(false)
   const pickerTriggerRef = useRef(null)
+  const stripRef = useRef(null)
 
   const today = pickerDateFromKey(indianDateKey())
   const isToday = mode === 'month'
@@ -61,9 +62,42 @@ const DateStrip = ({ date, onDateChange, onPickerSelect, onTodaySelect, mode = '
     ? date.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })
     : date.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 
+  function closePicker() {
+    if (!pickerTriggerRef.current?.getClientRects().length) {
+      pickerTriggerRef.current = Array.from(stripRef.current.querySelectorAll('button[aria-haspopup="dialog"]'))
+        .find(button => button.getClientRects().length)
+    }
+    setPickerOpen(false)
+  }
+
+  function renderPicker(placement) {
+    return (
+      <button
+        type="button"
+        onClick={event => {
+          pickerTriggerRef.current = event.currentTarget
+          setPickerOpen(true)
+        }}
+        aria-label={`Selected ${monthOnly ? 'month' : 'date'}: ${label}. Tap to change.`}
+        aria-haspopup="dialog"
+        className={`${placement} flex flex-1 flex-col items-center gap-0.5 rounded-control px-3 py-1 transition-all hover:bg-chandra-bg-elevated`}
+      >
+        <p className="text-center text-body font-semibold text-chandra-text-primary">
+          {responsive && mode === 'day' ? <>
+            <span className="date-strip-weekday">{date.toLocaleDateString('en-IN', { weekday: 'long' })}</span>
+            <span className="date-strip-comma">, </span>
+            <span>{date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+          </> : label}
+        </p>
+        {isToday && !responsive && <p className="text-xs text-chandra-gold">Today</p>}
+      </button>
+    )
+  }
+
   return (
     <>
-      <div className={`${responsive ? 'calendar-datebar ' : ''}flex flex-col items-center gap-1 mb-6`}>
+      <div ref={stripRef} className={`${responsive ? 'calendar-datebar ' : ''}flex flex-col items-center gap-1 mb-6`}>
+        {responsive && monthOnly && renderPicker('date-strip-stacked-picker')}
         {/* Arrows + date label row */}
         <div className="flex w-full items-center justify-between rounded-card border border-white/10 bg-chandra-bg-surface px-1 py-1">
           <button
@@ -72,24 +106,7 @@ const DateStrip = ({ date, onDateChange, onPickerSelect, onTodaySelect, mode = '
             className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-icon px-3 py-1 text-xl text-chandra-gold transition-colors hover:bg-chandra-bg-elevated"
           >‹</button>
 
-          <button
-            ref={pickerTriggerRef}
-            onClick={() => setPickerOpen(true)}
-            aria-label={`Selected ${monthOnly ? 'month' : 'date'}: ${label}. Tap to change.`}
-            aria-haspopup="dialog"
-            className="flex flex-1 flex-col items-center gap-0.5 rounded-control px-3 py-1 transition-all hover:bg-chandra-bg-elevated"
-          >
-            <p className="text-center text-body font-semibold text-chandra-text-primary">
-              {responsive && mode === 'day' ? <>
-                <span className="date-strip-weekday">{date.toLocaleDateString('en-IN', { weekday: 'long' })}</span>
-                <span className="date-strip-comma">, </span>
-                <span>{date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
-              </> : label}
-            </p>
-            {isToday && !responsive && (
-              <p className="text-xs text-chandra-gold">Today</p>
-            )}
-          </button>
+          {renderPicker('date-strip-inline-picker')}
 
           <button
             onClick={next}
@@ -113,12 +130,12 @@ const DateStrip = ({ date, onDateChange, onPickerSelect, onTodaySelect, mode = '
 
       <DatePickerSheet
         open={pickerOpen}
-        onClose={() => setPickerOpen(false)}
+        onClose={closePicker}
         selectedDate={date}
         onSelect={(d) => {
           if (onPickerSelect) onPickerSelect(d)
           else onDateChange(d)
-          setPickerOpen(false)
+          closePicker()
         }}
         triggerRef={pickerTriggerRef}
         monthOnly={monthOnly}

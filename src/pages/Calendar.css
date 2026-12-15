@@ -4,6 +4,7 @@
 .app-bottom-navigation > a { flex: 1; min-width: 0; padding-inline: 4px; }
 .app-bottom-navigation > a > span { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .calendar-datebar [aria-haspopup="dialog"] p { overflow-wrap: anywhere; }
+.calendar-datebar > .date-strip-stacked-picker { display: none; }
 :is(.calendar-page, .events-page) .calendar-masthead { display: grid; flex-shrink: 0; gap: 6px; margin-bottom: 6px; }
 :is(.calendar-page, .events-page) .calendar-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 8px; min-width: 0; }
 :is(.calendar-page, .events-page) .calendar-header-details { min-width: 0; max-width: 50%; }
@@ -31,14 +32,14 @@
 .calendar-day-sheet { background: var(--bg-surface); }
 .calendar-day-sheet > div:first-child > :is(div:first-child, button) { width: 44px; }
 .calendar-day-sheet > div:first-child > button { height: 44px; }
-.calendar-page .calendar-day-sheet-content { display: grid; gap: var(--space-lg); }
-.calendar-page .calendar-day-sheet-content > :is(.calendar-day-sheet-header, .calendar-day-sheet-section) { margin-block-end: 0; }
-.calendar-page .calendar-day-sheet-header h2 + p { margin-block-start: var(--space-xs); }
-.calendar-page .calendar-day-sheet-content h3 { margin-block-end: var(--space-sm); }
+:is(.calendar-page, .events-page) .calendar-day-sheet-content { display: grid; gap: var(--space-lg); }
+:is(.calendar-page, .events-page) .calendar-day-sheet-content > :is(.calendar-day-sheet-header, .calendar-day-sheet-section) { margin-block-end: 0; }
+:is(.calendar-page, .events-page) .calendar-day-sheet-header h2 + p { margin-block-start: var(--space-xs); }
+:is(.calendar-page, .events-page) .calendar-day-sheet-content h3 { margin-block-end: var(--space-sm); }
 .calendar-tithi-timeline { border-bottom: 1px solid var(--border-default); padding-block: 6px 10px; }
 .calendar-tithi-timeline-entry { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; }
-.calendar-page .calendar-tithi-timeline h4 { margin-block-end: var(--space-xs); }
-.calendar-page .calendar-tithi-timeline + div { margin-block-start: var(--space-sm); }
+:is(.calendar-page, .events-page) .calendar-tithi-timeline h4 { margin-block-end: var(--space-xs); }
+:is(.calendar-page, .events-page) .calendar-tithi-timeline + div { margin-block-start: var(--space-sm); }
 .calendar-page .calendar-day-sheet + div { min-width: 0; }
 
 @media (min-width: 768px) {

@@ -101,7 +101,7 @@ select, textarea {
 }
 
 /* Shared native select caret and segmented controls. */
-select.chandra-select, .calendar-page .calendar-tradition select {
+select.chandra-select, :is(.calendar-page, .events-page) .calendar-tradition select {
   appearance: none;
   display: block;
   min-width: 0;
@@ -110,7 +110,7 @@ select.chandra-select, .calendar-page .calendar-tradition select {
   background-position: right 12px center;
   background-repeat: no-repeat;
 }
-select.chandra-select:dir(rtl), .calendar-page .calendar-tradition select:dir(rtl) {
+select.chandra-select:dir(rtl), :is(.calendar-page, .events-page) .calendar-tradition select:dir(rtl) {
   background-position: left 12px center;
 }
 
@@ -159,7 +159,7 @@ select.chandra-select:dir(rtl), .calendar-page .calendar-tradition select:dir(rt
 .segmented-control input:disabled { cursor: not-allowed; }
 
 @media (forced-colors: active) {
-  select.chandra-select, .calendar-page .calendar-tradition select {
+  select.chandra-select, :is(.calendar-page, .events-page) .calendar-tradition select {
     appearance: auto;
     padding-inline-end: 12px;
     background-image: none;

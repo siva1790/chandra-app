@@ -1,6 +1,10 @@
-.events-page { max-width: 28rem; padding: 8px 12px 24px; }
-.events-filters { position: relative; display: flex; flex-wrap: wrap; gap: 8px; margin-block: 12px 16px; }
-.events-filter-chip { display: inline-flex; flex: none; align-items: center; max-width: 100%; min-height: 44px; padding: 6px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-pill); color: var(--text-secondary); font-size: var(--type-control-size); overflow-wrap: anywhere; }
+.events-page { container: events / inline-size; max-width: 28rem; padding: var(--space-sm) var(--space-md) var(--space-lg); }
+.events-page .calendar-header h1 { color: var(--text-primary); }
+.events-page .calendar-masthead { gap: var(--space-sm) var(--space-lg); margin-block-end: var(--space-sm); }
+.events-page .calendar-tradition { gap: var(--space-xs) var(--space-sm); }
+.events-page .calendar-datebar { margin-block-end: var(--space-md); }
+.events-filters { position: relative; display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-block: 0 var(--space-lg); }
+.events-filter-chip { display: inline-flex; flex: none; align-items: center; max-width: 100%; min-height: var(--touch-target); padding: 6px 12px; border: 1px solid var(--border-default); border-radius: var(--radius-pill); color: var(--text-secondary); font-size: var(--type-control-size); overflow-wrap: break-word; }
 button.events-filter-chip:hover, .events-filter-more[aria-expanded="true"] { background: var(--bg-elevated); }
 button.events-filter-chip[aria-pressed="true"], button.events-filter-more[data-active] { background: var(--gold); border-color: var(--gold); color: var(--bg-primary); }
 .events-filter-chip.events-filter-more { justify-content: center; width: 44px; padding-inline: 0; }
@@ -8,7 +12,7 @@ button.events-filter-chip[aria-pressed="true"], button.events-filter-more[data-a
 .events-filter-extra[data-expanded] { display: contents; }
 .events-filter-measure { position: absolute; inset: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
 .events-filter-ruler { display: flex; width: max-content; }
-.events-list { display: grid; gap: 8px; }
+.events-list { display: grid; gap: var(--space-sm); }
 .events-empty, .events-row { border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--bg-surface); }
 .events-empty { padding: 16px; }
 .events-row { display: grid; grid-template-columns: minmax(0, 5rem) minmax(0, 1fr) auto; align-items: center; gap: 8px; width: 100%; min-height: 44px; padding: 12px; border-inline-start-width: 3px; text-align: start; }
@@ -27,7 +31,13 @@ button.events-filter-chip[aria-pressed="true"], button.events-filter-more[data-a
   .events-filters[data-wrap-priority] > button:nth-child(2) { grid-column: 2 / -1; }
   .events-filters[data-wrap-priority] .events-filter-chip { min-width: 0; justify-self: start; }
   .events-filters[data-wrap-priority] .events-filter-extra { grid-column: 1 / -1; }
-  .events-filters[data-wrap-priority] .events-filter-extra[data-expanded] { display: flex; flex-wrap: wrap; gap: 8px; }
+  .events-filters .events-filter-extra[data-expanded] {
+    display: flex;
+    flex: 0 0 100%;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-block-start: var(--space-sm);
+  }
 }
 
 @media (min-width: 768px) {
@@ -38,4 +48,22 @@ button.events-filter-chip[aria-pressed="true"], button.events-filter-more[data-a
 
 @media (min-width: 1024px) {
   .events-page { padding-inline: 30px; }
+}
+
+@container events (max-width: 24rem) {
+  .events-page .calendar-tradition { flex-direction: column; align-items: stretch; }
+  .events-page .calendar-tradition select { width: 100%; }
+}
+@container events (max-width: 19rem) {
+  .events-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: var(--space-xs); }
+  .events-row time, .events-row-details { grid-column: 1; }
+  .events-row > svg { grid-area: 1 / 2 / span 2; }
+}
+@container events (max-width: 15rem) {
+  .events-page .calendar-datebar { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs); }
+  .events-page .calendar-datebar > .date-strip-stacked-picker { display: flex; grid-column: 1 / -1; }
+  .events-page .date-strip-inline-picker { display: none; }
+  .events-page .calendar-datebar [aria-haspopup="dialog"] p { overflow-wrap: normal; }
+  .events-page .calendar-datebar > div > button[aria-label$="month"] { min-width: var(--touch-target); padding-inline: var(--space-sm); }
+  .events-page .events-filters[data-wrap-priority] { display: flex; flex-wrap: wrap; }
 }
