@@ -1,5 +1,5 @@
-.calendar-downloads { container: calendar-pdf / inline-size; max-width: 1000px; margin: var(--space-xl) auto 0; padding: 0 var(--space-md) 104px; scroll-margin-top: 80px; }
-.calendar-download-inner { display: grid; gap: var(--space-lg); border-top: 1px solid var(--border-default); padding-top: var(--space-md); }
+.calendar-downloads { container: calendar-pdf / inline-size; margin-block-start: var(--space-xl); padding: var(--space-md); scroll-margin-top: 88px; border: 1px solid var(--border-default); border-radius: var(--radius-card); background: var(--bg-surface); }
+.calendar-download-inner { display: grid; gap: var(--space-lg); }
 .calendar-download-inner > * { min-width: 0; }
 .calendar-download-intro { display: flex; align-items: flex-start; gap: 10px; }
 .calendar-download-icon {
@@ -89,20 +89,19 @@
     min-height: max(3em, var(--touch-target)); line-height: 1.5;
   }
 }
-@media (min-width: 900px) {
-  .calendar-download-actions:has(select) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; }
-}
-@media (min-width: 768px) {
-  .calendar-downloads { padding: 0 24px 32px; }
-  .calendar-download-inner { grid-template-columns: minmax(0, 1fr) minmax(200px, .50fr); gap: 24px; }
+@container calendar-pdf (min-width: 40em) {
+  .calendar-download-inner { grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); }
   .calendar-download-preview {
-    display: flex; flex-direction: column; align-items: stretch;
-    border-top: 0; border-left: 1px solid var(--border-subtle); padding: 0 0 0 20px; gap: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    border-top: 0;
+    border-inline-start: 1px solid var(--border-subtle);
+    padding: 0 0 0 var(--space-md);
+    gap: 10px;
   }
 }
-@media (min-width: 1024px) {
-  .calendar-downloads { padding-inline: 30px; }
-}
-@container calendar-pdf (max-width: 16rem) {
+@container calendar-pdf (max-width: 25em) {
   .calendar-download-form { grid-template-columns: minmax(0, 1fr); }
+  .calendar-download-preview-heading { flex-wrap: wrap; gap: var(--space-xs) var(--space-sm); }
 }

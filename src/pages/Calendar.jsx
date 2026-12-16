@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef } from 'react'
+import { useState, useLayoutEffect, useMemo, useRef } from 'react'
 import { getTithiAtSunrise } from '../moonUtils.js'
 import { getAdditionalTithi } from '../panchangCalculations.js'
 import { CALENDAR_TRADITIONS, getCalendarTithiName } from '../regionalCalendar.js'
@@ -9,8 +9,10 @@ import DateStrip from '../components/DateStrip'
 import CalendarDaySummary from '../components/CalendarDaySummary.jsx'
 import CalendarDownloads from '../components/CalendarDownloads.jsx'
 import CalendarMasthead from '../components/CalendarMasthead.jsx'
+import CalendarTraditionOptions from '../components/CalendarTraditionOptions.jsx'
+import { CALENDAR_DOWNLOAD_ANCHOR } from '../calendarDownloads.js'
 import Card from '../components/ui/Card'
-import { Calendar as CalendarIcon, List } from 'lucide-react'
+import { ArrowDown, Calendar as CalendarIcon, List } from 'lucide-react'
 import './Calendar.css'
 
 // Full names stay in the accessible day label and the day summary.
@@ -23,14 +25,15 @@ const COMPACT_TITHI_NAMES = {
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
-const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectDate, active = true }) => {
+const Calendar = ({ selectedDate, todayKey, onDateChange, onSelectDate, active = true }) => {
   const { settings } = useSettings()
   const tradition = Object.hasOwn(CALENDAR_TRADITIONS, settings.calendarTradition) ? settings.calendarTradition : ''
   // currentDate tracks which month is displayed; initialised from selectedDate
-  const [currentDate, setCurrentDate] = useState(
-    () => new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1)
-  )
-  const [calendarDays, setCalendarDays] = useState([])
+  const [currentDate, setCurrentDate] = useState(() => {
+    const initialDate = selectedDate ?? new Date()
+    return new Date(initialDate.getFullYear(), initialDate.getMonth(), 1)
+  })
+  const [previousSelectedDate, setPreviousSelectedDate] = useState(selectedDate)
   const [selectedDay, setSelectedDay] = useState(null)       // for modal
   const [tapSelectedDate, setTapSelectedDate] = useState(null) // set only on explicit tap
   const [preferredDisplayMode, setPreferredDisplayMode] = useState('grid')
@@ -53,6 +56,46 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
   ]
   const monthKey = `${currentDate.getFullYear()}-${currentDate.getMonth()}`
 
+  // Sync with Panchang when it selects a date in another month.
+  if (previousSelectedDate !== selectedDate) {
+    setPreviousSelectedDate(selectedDate)
+    if (selectedDate && (selectedDate.getMonth() !== currentDate.getMonth() ||
+      selectedDate.getFullYear() !== currentDate.getFullYear())) {
+      setCurrentDate(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1))
+      setTapSelectedDate(null)
+      setListJump(previous => ({ day: null, sequence: previous.sequence + 1 }))
+    }
+  }
+
+  const calendarDays = useMemo(() => {
+    const year = currentDate.getFullYear()
+    const month = currentDate.getMonth()
+    const firstDay = new Date(year, month, 1).getDay()
+    const daysInMonth = new Date(year, month + 1, 0).getDate()
+
+    const days = []
+
+    for (let i = 0; i < firstDay; i++) {
+      days.push(null)
+    }
+
+    const lastDayOfPreviousMonth = getCalendarDay(new Date(year, month, 0), settings, false)
+    let previousMonth = lastDayOfPreviousMonth.regionalMonth.name
+    for (let d = 1; d <= daysInMonth; d++) {
+      const day = getCalendarDay(new Date(year, month, d), settings)
+      const { name, day: solarDay } = day.regionalMonth
+      const startsMonth = tradition === 'tamil' ? solarDay === 1 : Boolean(name && previousMonth && name !== previousMonth)
+      days.push({ ...day, startsMonth })
+      previousMonth = name
+    }
+    const nextMonth = indianDayFromPicker(new Date(year, month + 1, 1))
+    const nextMonthTithi = getTithiAtSunrise(nextMonth, settings.lat, settings.lon, INDIA_OFFSET_MINUTES)
+    return days.map((day, index) => day && {
+      ...day,
+      additionalTithi: getAdditionalTithi(days[index - 1]?.tithi ?? lastDayOfPreviousMonth.tithi, day.tithi, days[index + 1]?.tithi ?? nextMonthTithi),
+    })
+  }, [currentDate, settings, tradition])
+
   // Size the date area using the actual app chrome, including enlarged
   // navigation text. Short windows and large fonts use natural page scrolling.
   useLayoutEffect(() => {
@@ -66,8 +109,6 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
     const resize = () => {
       const top = topbar?.getBoundingClientRect().height || 0
       const bottom = bottomNav?.getBoundingClientRect().height || 0
-      page.style.setProperty('--calendar-top-height', `${top}px`)
-      page.style.setProperty('--calendar-nav-height', `${bottom}px`)
       const pageStyle = getComputedStyle(page)
       const layoutBounds = layout.getBoundingClientRect()
       const rootFontSize = parseFloat(getComputedStyle(document.documentElement).fontSize)
@@ -88,10 +129,11 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
       const controlsHeight = layoutBounds.top - page.getBoundingClientRect().top + toolbar.offsetHeight
         + parseFloat(getComputedStyle(toolbar).marginBlockEnd)
       const available = window.innerHeight - top - bottom - controlsHeight - parseFloat(pageStyle.paddingBottom)
+      layout.style.setProperty('--calendar-date-height', `${Math.max(0, available)}px`)
       page.classList.toggle('calendar-natural-scroll', available < 240 || rootFontSize > 20)
     }
     const observer = new ResizeObserver(resize)
-    ;[topbar, bottomNav, layout, page.querySelector('.calendar-header'), page.querySelector('.calendar-tradition'), page.querySelector('.calendar-datebar'), toolbar].filter(Boolean).forEach(node => observer.observe(node))
+    ;[topbar, bottomNav, layout, page.querySelector('.calendar-header'), page.querySelector('.calendar-options-panel'), page.querySelector('.calendar-datebar'), toolbar].filter(Boolean).forEach(node => observer.observe(node))
     window.addEventListener('resize', resize)
     resize()
     return () => { observer.disconnect(); window.removeEventListener('resize', resize) }
@@ -147,57 +189,12 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
     if (mode === 'list') setListJump(previous => ({ day: null, sequence: previous.sequence + 1 }))
   }
 
-  useEffect(() => {
-    buildCalendar()
-  }, [currentDate, settings])
-
-  // Sync viewed month when global date changes (e.g. Panchang tab changes date) — loop guard prevents re-entry
-  useEffect(() => {
-    if (
-      selectedDate.getMonth()     !== currentDate.getMonth() ||
-      selectedDate.getFullYear()  !== currentDate.getFullYear()
-    ) {
-      setCurrentDate(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1))
-      setTapSelectedDate(null)
-      setListJump(previous => ({ day: null, sequence: previous.sequence + 1 }))
-    }
-  }, [selectedDate])
-
   // Month navigation helper — called by both DateStrip and swipe/arrow handlers.
   // Only changes the view; does NOT update the global date or carry over a selection.
   const handleMonthChange = (date) => {
     setCurrentDate(new Date(date.getFullYear(), date.getMonth(), 1))
     setTapSelectedDate(null)
     setListJump(previous => ({ day: null, sequence: previous.sequence + 1 }))
-  }
-
-  const buildCalendar = () => {
-    const year = currentDate.getFullYear()
-    const month = currentDate.getMonth()
-    const firstDay = new Date(year, month, 1).getDay()
-    const daysInMonth = new Date(year, month + 1, 0).getDate()
-
-    const days = []
-
-    for (let i = 0; i < firstDay; i++) {
-      days.push(null)
-    }
-
-    const lastDayOfPreviousMonth = getCalendarDay(new Date(year, month, 0), settings, false)
-    let previousMonth = lastDayOfPreviousMonth.regionalMonth.name
-    for (let d = 1; d <= daysInMonth; d++) {
-      const day = getCalendarDay(new Date(year, month, d), settings)
-      const { name, day: solarDay } = day.regionalMonth
-      const startsMonth = tradition === 'tamil' ? solarDay === 1 : Boolean(name && previousMonth && name !== previousMonth)
-      days.push({ ...day, startsMonth })
-      previousMonth = name
-    }
-    const nextMonth = indianDayFromPicker(new Date(year, month + 1, 1))
-    const nextMonthTithi = getTithiAtSunrise(nextMonth, settings.lat, settings.lon, INDIA_OFFSET_MINUTES)
-    setCalendarDays(days.map((day, index) => day && {
-      ...day,
-      additionalTithi: getAdditionalTithi(days[index - 1]?.tithi ?? lastDayOfPreviousMonth.tithi, day.tithi, days[index + 1]?.tithi ?? nextMonthTithi),
-    }))
   }
 
   const openModal = (day, trigger) => {
@@ -258,23 +255,33 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
     touchStartX.current = null
   }
 
-  return (
-    <>
-    <div ref={pageRef} className="calendar-page px-4 py-8 max-w-md mx-auto">
+  const jumpToPdf = event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+    const section = document.getElementById(CALENDAR_DOWNLOAD_ANCHOR)
+    if (!section) return
+    event.preventDefault()
+    section.scrollIntoView({ block: 'start' })
+    section.querySelector('select')?.focus({ preventScroll: true })
+  }
 
+  return (
+    <div ref={pageRef} className="calendar-page wide-app-page mx-auto">
       <CalendarMasthead title="Calendar" subtitle="Hindu Panchang & festival calendar" city={settings.city} />
 
-      {/* Gregorian month and date controls */}
-      <DateStrip
-        date={currentDate}
-        onDateChange={handleMonthChange}
-        onPickerSelect={handlePickerSelect}
-        onTodaySelect={handleGoToToday}
-        mode="month"
-        responsive
-      />
+      <div className="calendar-browse-layout">
+        <DateStrip
+          date={currentDate}
+          onDateChange={handleMonthChange}
+          onPickerSelect={handlePickerSelect}
+          onTodaySelect={handleGoToToday}
+          mode="month"
+          responsive
+        />
 
-      <div className="calendar-layout">
+        <CalendarTraditionOptions tradition={tradition} />
+
+        <div className="calendar-main">
+        <div className="calendar-layout">
       <div
         id="calendar-view-panel"
         role="region"
@@ -288,10 +295,15 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
             <h2 className="text-body font-semibold">Days in {monthNames[currentDate.getMonth()]}</h2>
             <p className="text-meta text-chandra-text-secondary">Tithi at local sunrise</p>
           </div>
-          {gridFits && <div className="segmented-control" role="group" aria-label="Calendar display">
-            <button type="button" aria-pressed={displayMode === 'grid'} aria-controls="calendar-grid-content" onClick={() => changeDisplayMode('grid')}><CalendarIcon size={16} aria-hidden="true" />Grid</button>
-            <button type="button" aria-pressed={displayMode === 'list'} aria-controls="calendar-list-content" onClick={() => changeDisplayMode('list')}><List size={16} aria-hidden="true" />List</button>
-          </div>}
+          <div className="calendar-toolbar-actions">
+            {gridFits ? <div className="segmented-control" role="group" aria-label="Calendar display">
+              <button type="button" aria-pressed={displayMode === 'grid'} aria-controls="calendar-grid-content" onClick={() => changeDisplayMode('grid')}><CalendarIcon size={16} aria-hidden="true" />Grid</button>
+              <button type="button" aria-pressed={displayMode === 'list'} aria-controls="calendar-list-content" onClick={() => changeDisplayMode('list')}><List size={16} aria-hidden="true" />List</button>
+            </div> : <span className="text-meta text-chandra-text-secondary">List view</span>}
+            <a className="calendar-pdf-jump" href={`#${CALENDAR_DOWNLOAD_ANCHOR}`} onClick={jumpToPdf}>
+              Calendar PDF <ArrowDown size={16} strokeWidth={1.75} aria-hidden="true" />
+            </a>
+          </div>
         </div>
         <div id="calendar-grid-content" ref={gridRef} className="calendar-grid-content calendar-scroll-area" hidden={displayMode !== 'grid'} tabIndex={0} role="region" aria-label="Monthly calendar grid">
         {/* Day Headers */}
@@ -415,16 +427,13 @@ const Calendar = ({ selectedDate = new Date(), todayKey, onDateChange, onSelectD
       </div>
 
       </div>
-      <footer className="calendar-footer">
-        <span>Tithi at local sunrise · {settings.city}</span>
-        <span>Chandra · Indian Moon Tracker</span>
-      </footer>
+        <CalendarDownloads viewedDate={currentDate} settings={settings} />
+        </div>
+      </div>
 
       <CalendarDaySummary day={active ? selectedDay : null} settings={settings} triggerRef={dayTriggerRef}
         onClose={closeModal} onSelectDate={onSelectDate} />
     </div>
-    <CalendarDownloads viewedDate={currentDate} settings={settings} />
-    </>
   )
 }
 

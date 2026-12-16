@@ -21,6 +21,11 @@ try {
   const list = calendar.getByRole('region', { name: 'Daily Panchang for every date in the month' })
   const today = grid.locator('button[aria-current="date"]')
   await today.waitFor()
+  const options = calendar.getByRole('complementary', { name: 'Calendar options' })
+  const optionsToggle = options.getByRole('button', { name: /^Calendar options/ })
+  assert.equal(await optionsToggle.getAttribute('aria-expanded'), 'false')
+  assert.match(await optionsToggle.innerText(), /Shared festivals/)
+  assert.equal(await options.getByRole('radio', { name: 'Shared festivals' }).count(), 0)
   const tile = await today.boundingBox()
   assert.ok(tile.width >= 44 && tile.height >= 44)
 
@@ -59,7 +64,40 @@ try {
   await list.waitFor()
   assert.equal(await switcher.isVisible(), false)
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
-  console.log('Calendar adaptive layout, view preference, and focus checks passed.')
+  await page.evaluate(() => { document.documentElement.style.fontSize = '' })
+  await optionsToggle.click()
+  assert.equal(await options.getByRole('radio', { name: 'Shared festivals' }).isChecked(), true)
+  await options.getByRole('radio', { name: 'Tamil · Solar' }).check()
+  assert.equal(await options.getByRole('radio', { name: 'Tamil · Solar' }).isChecked(), true)
+  await options.getByRole('radio', { name: 'Ujjain tradition · Purnimant' }).check()
+  await options.getByRole('button', { name: 'Calendar options', exact: true }).click()
+  await options.getByRole('button', { name: /Calendar options.*Ujjain tradition · Purnimant/ }).waitFor()
+
+  for (const width of [320, 390, 768, 900, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    const sidebar = await options.boundingBox()
+    const results = await calendar.locator('.calendar-layout').boundingBox()
+    assert.equal(sidebar.x < results.x, width >= 900)
+    if (width === 768) assert.equal(await optionsToggle.getAttribute('aria-expanded'), 'true')
+    if (width >= 768) {
+      const logo = await page.getByRole('link', { name: 'Go to Panchang home' }).boundingBox()
+      assert.equal(Math.round(logo.x), Math.round(sidebar.x))
+    }
+    if (width >= 900) {
+      const descriptions = await options.locator('.calendar-tradition-option strong + span').evaluateAll(nodes =>
+        nodes.map(node => Math.round(node.getBoundingClientRect().height / parseFloat(getComputedStyle(node).lineHeight))))
+      assert.deepEqual(descriptions, [2, 2, 2, 2])
+    }
+  }
+
+  const pdf = calendar.getByRole('region', { name: '2027 Calendar free download' })
+  await calendar.getByRole('link', { name: 'Calendar PDF' }).click()
+  const language = pdf.getByRole('combobox', { name: 'PDF language' })
+  assert.equal(await language.evaluate(element => element === document.activeElement), true)
+  await pdf.getByRole('complementary', { name: 'PDF preview' }).locator('canvas').waitFor({ timeout: 20000 })
+  console.log('Calendar adaptive layout, view preference, tradition choices, focus, and PDF checks passed.')
+
 } finally {
   await browser.close()
 }

@@ -1,11 +1,10 @@
 import { MapPin } from 'lucide-react'
-import CalendarTraditionSelect from './CalendarTraditionSelect.jsx'
 
 export default function CalendarMasthead({ title, titleId, subtitle, city }) {
   return (
     <header className="calendar-masthead">
       <div className="calendar-header">
-        <h1 id={titleId} className="text-chandra-gold text-page-title">{title}</h1>
+        <h1 id={titleId} className="text-page-title">{title}</h1>
         <div className="calendar-header-details">
           <p className="calendar-subtitle text-sm text-chandra-text-secondary">{subtitle}</p>
           <p className="calendar-context">
@@ -14,7 +13,6 @@ export default function CalendarMasthead({ title, titleId, subtitle, city }) {
           </p>
         </div>
       </div>
-      <CalendarTraditionSelect />
     </header>
   )
 }

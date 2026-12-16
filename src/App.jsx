@@ -203,7 +203,7 @@ function App() {
   }
 
   return (
-    <div className={`min-h-screen responsive-app-shell ${screen === 'calendar' ? 'calendar-screen' : ''} ${screen === 'panchang' || screen === 'muhurat' ? 'wide-app-shell' : ''}`}>
+    <div className={`min-h-screen responsive-app-shell ${screen === 'calendar' ? 'calendar-screen' : ''} ${['panchang', 'muhurat', 'calendar', 'events'].includes(screen) ? 'wide-app-shell' : ''}`}>
       <a href="#main-content" className="skip-link">Skip to content</a>
 
       {/* ── Persistent Top Bar ── */}
