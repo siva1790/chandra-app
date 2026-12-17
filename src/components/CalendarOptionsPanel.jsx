@@ -1,24 +1,17 @@
-import { useId, useRef, useState, useSyncExternalStore } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
+import useMediaQuery from '../useMediaQuery.js'
+import Disclosure from './ui/Disclosure.jsx'
 
 const TABLET = '(min-width: 600px)'
 const DESKTOP = '(min-width: 900px)'
 
-function subscribeToLayout(update) {
-  const queries = [window.matchMedia(TABLET), window.matchMedia(DESKTOP)]
-  queries.forEach(query => query.addEventListener('change', update))
-  return () => queries.forEach(query => query.removeEventListener('change', update))
-}
-
-function getLayout() {
-  if (window.matchMedia(DESKTOP).matches) return 'desktop'
-  return window.matchMedia(TABLET).matches ? 'tablet' : 'mobile'
-}
-
 export default function CalendarOptionsPanel({ title, traditionName, children }) {
   const contentId = useId()
   const toggleRef = useRef(null)
-  const layout = useSyncExternalStore(subscribeToLayout, getLayout, () => 'mobile')
+  const tablet = useMediaQuery(TABLET)
+  const desktop = useMediaQuery(DESKTOP)
+  const layout = desktop ? 'desktop' : tablet ? 'tablet' : 'mobile'
   const [expanded, setExpanded] = useState({ tablet: true, mobile: false })
   const open = layout === 'desktop' || expanded[layout]
 
@@ -38,12 +31,18 @@ export default function CalendarOptionsPanel({ title, traditionName, children })
           onClick={() => setExpanded(previous => ({ ...previous, [layout]: !open }))}>
           <span>
             <span>{title}</span>
-            {!open && <span className="calendar-options-current">{traditionName}</span>}
+            <span className="disclosure" data-open={!open} data-duration="slow" aria-hidden={open || undefined}>
+              <span className="disclosure-clip">
+                <span className="calendar-options-current">{traditionName}</span>
+              </span>
+            </span>
           </span>
-          <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
+          <ChevronDown className="disclosure-caret" size={16} strokeWidth={1.75} aria-hidden="true" />
         </button>
       </h2>
-      <div id={contentId} className="calendar-options-body" hidden={!open}>{children}</div>
+      <Disclosure id={contentId} open={open} duration="slow">
+        <div className="calendar-options-body">{children}</div>
+      </Disclosure>
     </aside>
   )
 }

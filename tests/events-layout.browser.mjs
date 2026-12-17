@@ -16,9 +16,39 @@ try {
   await page.goto(base + '/events')
   const events = page.locator('.events-page')
   const picker = events.getByRole('button', { name: /^Selected month:/ })
-  await picker.click()
   const dialog = page.getByRole('dialog', { name: 'Select month and year' })
+  const year = dialog.getByRole('combobox', { name: 'Year', exact: true })
+  const assertYearControl = async () => {
+    await page.keyboard.press('Tab')
+    const layout = await year.evaluate(select => {
+      const style = getComputedStyle(select)
+      const ring = parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset)
+      const scroller = select.closest('[role="dialog"]')
+      const clip = scroller.getBoundingClientRect()
+      const header = scroller.firstElementChild.getBoundingClientRect()
+      const bounds = select.getBoundingClientRect()
+      const availableLeft = clip.left + scroller.clientLeft
+      return {
+        focused: select === document.activeElement && select.matches(':focus-visible'),
+        caretPosition: style.backgroundPositionX,
+        caretVisible: style.backgroundImage !== 'none',
+        outsideMonthScroller: select.closest('.overflow-y-auto') === scroller,
+        ringVisible: style.outlineStyle === 'solid' &&
+          bounds.left - ring >= availableLeft - 0.5 &&
+          bounds.right + ring <= availableLeft + scroller.clientWidth + 0.5 &&
+          bounds.top - ring >= header.bottom + 2 &&
+          bounds.bottom + ring <= clip.top + scroller.clientTop + scroller.clientHeight + 0.5,
+      }
+    })
+    assert.match(layout.caretPosition, /^(right 12px|calc\(100% - 12px\))$/)
+    assert.equal(layout.caretVisible, true)
+    assert.equal(layout.focused, true)
+    assert.equal(layout.outsideMonthScroller, true)
+    assert.equal(layout.ringVisible, true)
+  }
+  await picker.click()
   await dialog.waitFor()
+  await assertYearControl()
 
   await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
   const stacked = events.locator('.date-strip-stacked-picker')
@@ -99,6 +129,9 @@ try {
       assert.equal(Math.round(logo.x), Math.round(sidebar.x))
     }
   }
+  await picker.click()
+  await dialog.waitFor()
+  await assertYearControl()
   console.log('Events month picker, responsive layout, multi-select, tradition changes, and empty state checks passed.')
 
 } finally {

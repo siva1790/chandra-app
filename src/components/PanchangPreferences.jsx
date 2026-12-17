@@ -6,6 +6,7 @@ import { useSettings } from '../SettingsContext.jsx'
 import { trackEvent } from '../analytics.js'
 import { getNearestCity } from '../locationUtils.js'
 import Button from './ui/Button.jsx'
+import Disclosure from './ui/Disclosure.jsx'
 import './PanchangPreferences.css'
 
 const cityNames = new Set(PUBLIC_PANCHANG_CITIES.map(city => city.name))
@@ -24,7 +25,7 @@ export default function PanchangPreferences() {
   const searchRef = useRef(null)
 
   useEffect(() => {
-    if (open) searchRef.current?.focus()
+    if (open) searchRef.current?.focus({ preventScroll: true })
   }, [open])
   useEffect(() => () => { gpsRequestRef.current++ }, [])
 
@@ -109,34 +110,36 @@ export default function PanchangPreferences() {
     <button ref={triggerRef} type="button" className="panchang-context-picker" aria-expanded={open} aria-controls="panchang-preferences-editor" onClick={toggle}>
       <MapPin size={16} strokeWidth={1.75} aria-hidden="true" />
       <span>{settings.city}</span>
-      <ChevronDown size={16} strokeWidth={1.75} aria-hidden="true" />
+      <ChevronDown className="disclosure-caret" size={16} strokeWidth={1.75} aria-hidden="true" />
     </button>
-    {open && <section id="panchang-preferences-editor" className="panchang-preferences-editor" aria-labelledby="panchang-preferences-title" onKeyDown={event => {
-      if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close() }
-    }}>
-      <div className="panchang-preferences-heading">
-        <h2 id="panchang-preferences-title">Change city</h2>
-        <Button shape="icon" variant="quiet" onClick={close} aria-label="Cancel changes and close picker"><X size={18} aria-hidden="true" /></Button>
-      </div>
-      <fieldset className="panchang-preferences-fields">
-        <legend className="sr-only">Your city</legend>
-        <label className="panchang-city-search"><Search size={18} aria-hidden="true" /><input ref={searchRef} type="search" aria-label="Search by city or state" placeholder="Search by city or state" autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} /></label>
-        <div className="panchang-city-options">
-          {visibleCities.map(city => renderCity(city))}
-          <button type="button" className="panchang-city-option panchang-use-location" onClick={useMyLocation} disabled={gpsLoading} aria-busy={gpsLoading}>
-            <LocateFixed size={18} strokeWidth={1.75} aria-hidden="true" />
-            <span>{gpsLoading ? 'Detecting location…' : 'Use my location'}<small>Nearest supported city</small></span>
-          </button>
-          {selectedExtra && renderCity(selectedExtra, true)}
+    <Disclosure id="panchang-preferences-editor" className="panchang-preferences-disclosure" open={open}>
+      <section className="panchang-preferences-editor" aria-labelledby="panchang-preferences-title" onKeyDown={event => {
+        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close() }
+      }}>
+        <div className="panchang-preferences-heading">
+          <h2 id="panchang-preferences-title">Change city</h2>
+          <Button shape="icon" variant="quiet" onClick={close} aria-label="Cancel changes and close picker"><X size={18} aria-hidden="true" /></Button>
         </div>
-        {gpsStatus && <p className={`panchang-location-status ${gpsStatus.error ? 'panchang-location-error' : ''}`} role={gpsStatus.error ? 'alert' : 'status'}>{gpsStatus.message}</p>}
-        {!visibleCities.length && <p role="status" className="panchang-preferences-empty">No matching cities. Try another city or state.</p>}
-      </fieldset>
-      <div className="panchang-preferences-actions">
-        <p>{draft.city}</p>
-        <div><Button variant="quiet" onClick={close}>Cancel</Button><Button variant="secondary" disabled={!canApply} onClick={apply}>Apply changes</Button></div>
-      </div>
-    </section>}
+        <fieldset className="panchang-preferences-fields">
+          <legend className="sr-only">Your city</legend>
+          <label className="panchang-city-search"><Search size={18} aria-hidden="true" /><input ref={searchRef} type="search" aria-label="Search by city or state" placeholder="Search by city or state" autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} /></label>
+          <div className="panchang-city-options">
+            {visibleCities.map(city => renderCity(city))}
+            <button type="button" className="panchang-city-option panchang-use-location" onClick={useMyLocation} disabled={gpsLoading} aria-busy={gpsLoading}>
+              <LocateFixed size={18} strokeWidth={1.75} aria-hidden="true" />
+              <span>{gpsLoading ? 'Detecting location…' : 'Use my location'}<small>Nearest supported city</small></span>
+            </button>
+            {selectedExtra && renderCity(selectedExtra, true)}
+          </div>
+          {gpsStatus && <p className={`panchang-location-status ${gpsStatus.error ? 'panchang-location-error' : ''}`} role={gpsStatus.error ? 'alert' : 'status'}>{gpsStatus.message}</p>}
+          {!visibleCities.length && <p role="status" className="panchang-preferences-empty">No matching cities. Try another city or state.</p>}
+        </fieldset>
+        <div className="panchang-preferences-actions">
+          <p>{draft.city}</p>
+          <div><Button variant="quiet" onClick={close}>Cancel</Button><Button variant="secondary" disabled={!canApply} onClick={apply}>Apply changes</Button></div>
+        </div>
+      </section>
+    </Disclosure>
     <p className="panchang-preferences-feedback" role="status">{feedback}</p>
   </div>
 }

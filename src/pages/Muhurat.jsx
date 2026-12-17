@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronDown, List, MapPin, X } from 'lucide-react'
 import { cities } from '../cities.js'
+import Disclosure from '../components/ui/Disclosure.jsx'
+import useMediaQuery from '../useMediaQuery.js'
 import { getPanchaAngaAtSunrise } from '../panchangAnga.js'
 import { getCalendarTithiName, getRegionalMonth } from '../regionalCalendar.js'
 import { INDIA_OFFSET_MINUTES } from '../civilDate.js'
@@ -126,6 +128,7 @@ export default function Muhurat({ settings }) {
   const [range, setRange] = useState(null)
   const [selection, setSelection] = useState(null)
   const [filtersOpen, setFiltersOpen] = useState(false)
+  const desktop = useMediaQuery('(min-width: 900px)')
   const filtersToggleRef = useRef(null)
   const listButtonRef = useRef(null)
   const start = view === 'list' && range ? range.start : `${year}-01-01`
@@ -152,7 +155,7 @@ export default function Muhurat({ settings }) {
       setView('list')
     }
     setFiltersOpen(false)
-    if (filtersOpen) {
+    if (!desktop && filtersOpen) {
       const focusTarget = hasDateRange ? listButtonRef : filtersToggleRef
       focusTarget.current?.focus()
     }
@@ -174,44 +177,51 @@ export default function Muhurat({ settings }) {
     </header>
 
     <div className="muhurat-layout">
-      <aside className="muhurat-filters" aria-label="Muhurat filters">
-        <button ref={filtersToggleRef} type="button" className="muhurat-filter-toggle" aria-expanded={filtersOpen} aria-controls="muhurat-filter-panel"
+      <aside className="muhurat-filters" aria-label="Muhurat filters" onKeyDown={event => {
+        if (event.key !== 'Escape' || event.defaultPrevented || desktop || !filtersOpen) return
+        event.preventDefault()
+        setFiltersOpen(false)
+        filtersToggleRef.current?.focus()
+      }}>
+        <button ref={filtersToggleRef} type="button" className="muhurat-filter-toggle" aria-expanded={desktop || filtersOpen} aria-controls="muhurat-filter-panel"
           onClick={() => setFiltersOpen(open => !open)}>
           <span>Filters</span>
           <span className="muhurat-filter-summary">{ceremony === 'all' ? 'All occasions' : MUHURAT_CEREMONIES[ceremony][0]}</span>
-          <ChevronDown size={16} aria-hidden="true" />
+          <ChevronDown className="disclosure-caret" size={16} aria-hidden="true" />
         </button>
-        <form className="muhurat-filter-panel" id="muhurat-filter-panel" data-expanded={filtersOpen} onSubmit={applyFilters}>
-          <h2 className="muhurat-filter-heading">Filters</h2>
-          <fieldset>
-            <legend>Date range</legend>
-            <div className="muhurat-date-fields">
-              <label className="muhurat-field">From <input className="muhurat-control" type="date" required={Boolean(to)} min={earliest} max={to || latest} value={from} onChange={event => setFrom(event.target.value)} /></label>
-              <label className="muhurat-field">To <input className="muhurat-control" type="date" required={Boolean(from)} min={from || earliest} max={latest} value={to} onChange={event => setTo(event.target.value)} /></label>
+        <Disclosure id="muhurat-filter-panel" open={desktop || filtersOpen} duration="slow">
+          <form className="muhurat-filter-panel" onSubmit={applyFilters}>
+            <h2 className="muhurat-filter-heading">Filters</h2>
+            <fieldset>
+              <legend>Date range</legend>
+              <div className="muhurat-date-fields">
+                <label className="muhurat-field">From <input className="muhurat-control" type="date" required={Boolean(to)} min={earliest} max={to || latest} value={from} onChange={event => setFrom(event.target.value)} /></label>
+                <label className="muhurat-field">To <input className="muhurat-control" type="date" required={Boolean(from)} min={from || earliest} max={latest} value={to} onChange={event => setTo(event.target.value)} /></label>
+              </div>
+              {(from || to || range) && <button type="button" className="muhurat-clear-dates" onClick={clearDates}>Clear dates</button>}
+            </fieldset>
+            <div className="muhurat-field muhurat-calendar-type">
+              <label htmlFor="muhurat-calendar-type">Calendar type</label>
+              <select id="muhurat-calendar-type" className="muhurat-control chandra-select" value={tradition}
+                onChange={event => setCalendarChoice(event.target.value)}>
+                {Object.entries(MUHURAT_TRADITIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              </select>
             </div>
-            {(from || to || range) && <button type="button" className="muhurat-clear-dates" onClick={clearDates}>Clear dates</button>}
-          </fieldset>
-          <div className="muhurat-field muhurat-calendar-type">
-            <label htmlFor="muhurat-calendar-type">Calendar type</label>
-            <select id="muhurat-calendar-type" className="muhurat-control chandra-select" value={tradition}
-              onChange={event => setCalendarChoice(event.target.value)}>
-              {Object.entries(MUHURAT_TRADITIONS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
-            </select>
-          </div>
-          <fieldset className="muhurat-ceremonies">
-            <legend>Occasion type</legend>
-            <label className="muhurat-occasion">
-              <input type="radio" name="muhurat-occasion" checked={ceremony === 'all'} onChange={() => setCeremony('all')} />
-              All occasions
-            </label>
-            {Object.entries(MUHURAT_CEREMONIES).map(([id, [label, sanskrit]]) =>
-              <label className="muhurat-occasion" key={id}>
-                <input type="radio" name="muhurat-occasion" checked={ceremony === id} onChange={() => setCeremony(id)} />
-                <span>{label} <span className="muhurat-sanskrit">({filterSanskritNames[id] ?? sanskrit})</span></span>
-              </label>)}
-          </fieldset>
-          <button className="muhurat-control muhurat-apply" type="submit">Apply filters</button>
-        </form>
+            <fieldset className="muhurat-ceremonies">
+              <legend>Occasion type</legend>
+              <label className="muhurat-occasion">
+                <input type="radio" name="muhurat-occasion" checked={ceremony === 'all'} onChange={() => setCeremony('all')} />
+                All occasions
+              </label>
+              {Object.entries(MUHURAT_CEREMONIES).map(([id, [label, sanskrit]]) =>
+                <label className="muhurat-occasion" key={id}>
+                  <input type="radio" name="muhurat-occasion" checked={ceremony === id} onChange={() => setCeremony(id)} />
+                  <span>{label} <span className="muhurat-sanskrit">({filterSanskritNames[id] ?? sanskrit})</span></span>
+                </label>)}
+            </fieldset>
+            <button className="muhurat-control muhurat-apply" type="submit">Apply filters</button>
+          </form>
+        </Disclosure>
       </aside>
 
       <section className="muhurat-results" aria-label="Muhurat results">

@@ -140,7 +140,7 @@ pre .str { color: #4FAF7C; }
 .toggle-track { display: block; width: 44px; height: 26px; background: #2A3050; border: 1.5px solid rgba(255,255,255,0.15); border-radius: var(--radius-pill); cursor: pointer; transition: background 0.2s; }
 .toggle-track.on { background: #DDBB6A; border-color: rgba(221,187,106,0.6); }
 /* Knob sits inside the track — position:relative on .toggle is the anchor */
-.toggle-knob { position: absolute; top: 50%; transform: translateY(-50%); left: 3px; width: 20px; height: 20px; background: #F5F7FA; border-radius: var(--radius-circle); transition: left 0.2s cubic-bezier(0.34,1.56,0.64,1); box-shadow: 0 1px 4px rgba(0,0,0,0.45); }
+.toggle-knob { position: absolute; top: 50%; transform: translateY(-50%); left: 3px; width: 20px; height: 20px; background: #F5F7FA; border-radius: var(--radius-circle); transition: left 200ms cubic-bezier(0,0,0.2,1); box-shadow: 0 1px 4px rgba(0,0,0,0.45); }
 .toggle-knob.on { left: 19px; }
 
 /* Input */
@@ -704,9 +704,9 @@ pre .str { color: #4FAF7C; }
   </div>
   <table>
     <tr><th>Token</th><th>Value</th><th>Usage</th></tr>
-    <tr><td><code>--duration-fast</code></td><td>150ms</td><td>Hover states, color transitions</td></tr>
-    <tr><td><code>--duration-base</code></td><td>200ms</td><td>Button press, fade, small scale</td></tr>
-    <tr><td><code>--duration-slow</code></td><td>300ms</td><td>Sheet slide-up, modal entrance</td></tr>
+    <tr><td><code>--dur-fast</code></td><td>150ms</td><td>Hover states, color transitions</td></tr>
+    <tr><td><code>--dur-base</code></td><td>200ms</td><td>Accordion height, caret rotation and toggle selection</td></tr>
+    <tr><td><code>--dur-slow</code></td><td>300ms</td><td>Responsive panel height and date picker entrance and exit</td></tr>
     <tr><td><code>--ease-out</code></td><td><code>cubic-bezier(0.0, 0.0, 0.2, 1)</code></td><td>Entrances — elements coming in feel snappy</td></tr>
     <tr><td><code>--ease-in</code></td><td><code>cubic-bezier(0.4, 0.0, 1, 1)</code></td><td>Exits — elements leaving accelerate out</td></tr>
     <tr><td><code>--ease-spring</code></td><td><code>cubic-bezier(0.34, 1.56, 0.64, 1)</code></td><td>Delightful bounce — used sparingly (e.g., subscription success tick)</td></tr>
@@ -715,6 +715,8 @@ pre .str { color: #4FAF7C; }
     <strong>ℹ Respect prefers-reduced-motion</strong>
     Always wrap non-essential animations in a <code>@media (prefers-reduced-motion: no-preference)</code> query. Users who have enabled reduced motion in their OS settings (many elderly users and people with vestibular disorders) should see instant transitions.
   </div>
+  <p>Expand inline disclosures to their content height so the next section moves with them. Use 200ms for the Panchang sections, city editor and Learn topics. Use 300ms for Upcoming events, Calendar options, Events filters and Muhurat filters. Date pickers rise from the bottom on mobile and combine a short vertical movement with a fade on tablet and desktop.</p>
+  <p>Use one sliding highlight behind the options in a segmented control. On/off switches slide their thumb along the track. Events filter chips continue to show selection independently. Collapsed and closing controls leave the keyboard tab order immediately.</p>
   <pre>
 <span class="comment">/* Correct pattern */</span>
 .sheet {
@@ -722,7 +724,7 @@ pre .str { color: #4FAF7C; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sheet {
-    transition: transform var(--duration-slow) var(--ease-out);
+    transition: transform var(--dur-slow) var(--ease-out);
   }
 }</pre>
 </section>
@@ -923,7 +925,7 @@ const Button = ({ variant = 'primary', label, onClick, disabled, ariaLabel }) =>
           <div style="font-size:11px;color:#70778B">20 × 20 px — always white</div>
         </div>
       </div>
-      <div style="font-size:11px;color:#70778B;max-width:200px">Thumb slides: left = off (3 px from edge), right = on (21 px from left edge). Spring easing on transition.</div>
+      <div style="font-size:11px;color:#70778B;max-width:200px">The thumb slides between off and on in 200ms.</div>
     </div>
   </div>
 
@@ -931,8 +933,8 @@ const Button = ({ variant = 'primary', label, onClick, disabled, ariaLabel }) =>
   <table>
     <tr><th>Part</th><th>Spec</th><th>Notes</th></tr>
     <tr><td>Track (pill)</td><td>44 × 26 px, border-radius 13 px</td><td>Gold (#DDBB6A) when ON; dark (#2A3050) when OFF. Always has 1.5px white border so it's visible against card backgrounds (SC 1.4.11).</td></tr>
-    <tr><td>Thumb (circle)</td><td>20 × 20 px, border-radius 50%</td><td>Always #F5F7FA (off-white). <code>top: 3px</code>. <code>left: 3px</code> when OFF, <code>left: 21px</code> when ON.</td></tr>
-    <tr><td>Transition</td><td><code>left 0.2s cubic-bezier(0.34,1.56,0.64,1)</code></td><td>Slight spring bounce for a tactile feel. Suppressed if <code>prefers-reduced-motion: reduce</code>.</td></tr>
+    <tr><td>Thumb (circle)</td><td>20 × 20 px, border-radius 50%</td><td>Always #F5F7FA (off-white). <code>top: 3px</code>. <code>left: 3px</code> with a 16px horizontal translation when on.</td></tr>
+    <tr><td>Transition</td><td><code>transform var(--dur-base) var(--ease-out)</code></td><td>The thumb moves in 200ms. It moves instantly with Reduce Motion enabled.</td></tr>
     <tr><td>Disabled</td><td>Entire component at <code>opacity: 0.45</code></td><td>No interaction. WCAG exempts disabled controls from contrast requirements.</td></tr>
   </table>
 

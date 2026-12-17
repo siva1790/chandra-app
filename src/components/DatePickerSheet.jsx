@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { CalendarDays } from 'lucide-react'
 import BottomSheet from './ui/BottomSheet'
 import Button from './ui/Button'
@@ -19,16 +19,17 @@ const DatePickerSheet = ({ open, onClose, selectedDate, onSelect, triggerRef, mo
 
   const [viewYear, setViewYear]               = useState(selectedDate.getFullYear())
   const [viewMonth, setViewMonth]             = useState(selectedDate.getMonth())
-  const [showYearPicker, setShowYearPicker]   = useState(false)
+  const [showYearPicker, setShowYearPicker]   = useState(monthOnly)
 
-  // Sync the picker view whenever the sheet opens
-  useEffect(() => {
+  const [wasOpen, setWasOpen] = useState(open)
+  if (open !== wasOpen) {
+    setWasOpen(open)
     if (open) {
       setViewYear(selectedDate.getFullYear())
       setViewMonth(selectedDate.getMonth())
       setShowYearPicker(monthOnly)
     }
-  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+  }
 
   // ── Navigation ──
   const prevMonth = () => {
@@ -118,7 +119,7 @@ const DatePickerSheet = ({ open, onClose, selectedDate, onSelect, triggerRef, mo
     viewYear === THIS_YEAR && viewMonth === new Date().getMonth()
 
   return (
-    <BottomSheet open={open} onClose={onClose} title={monthOnly ? 'Select month and year' : 'Select date'} triggerRef={triggerRef}>
+    <BottomSheet datePicker open={open} onClose={onClose} title={monthOnly ? 'Select month and year' : 'Select date'} triggerRef={triggerRef}>
         <div className="px-5 pb-10">
 
           {/* ── Header ── */}
@@ -222,17 +223,17 @@ const DatePickerSheet = ({ open, onClose, selectedDate, onSelect, triggerRef, mo
           {/* ════════════════════
               MONTH & YEAR PICKER VIEW
           ════════════════════ */}
+          {monthOnly && (
+            <label className="mb-4 flex items-center justify-between gap-3 pt-2 text-support text-chandra-text-secondary">
+              Year
+              <select value={viewYear} onChange={event => handleSelectYear(Number(event.target.value))}
+                className="chandra-select min-h-[44px] rounded-control border border-white/10 bg-chandra-bg-elevated text-body text-chandra-text-primary">
+                {(!YEARS.includes(viewYear) ? [...YEARS, viewYear].sort((a, b) => a - b) : YEARS).map(year => <option key={year}>{year}</option>)}
+              </select>
+            </label>
+          )}
           {(monthOnly || showYearPicker) && (
-            <div className="max-h-96 overflow-y-auto pb-2">
-              {monthOnly && (
-                <label className="mb-4 flex items-center justify-between gap-3 text-support text-chandra-text-secondary">
-                  Year
-                  <select value={viewYear} onChange={event => handleSelectYear(Number(event.target.value))}
-                    className="min-h-[44px] rounded-control border border-white/10 bg-chandra-bg-elevated px-3 text-body text-chandra-text-primary">
-                    {(!YEARS.includes(viewYear) ? [...YEARS, viewYear].sort((a, b) => a - b) : YEARS).map(year => <option key={year}>{year}</option>)}
-                  </select>
-                </label>
-              )}
+            <div className="-mx-1 -mt-1 max-h-96 overflow-y-auto px-1 pb-2 pt-1">
               <div className="mb-5">
                 <p className="mb-2 text-xs uppercase tracking-widest text-chandra-text-secondary">Month</p>
                 <div className="grid grid-cols-3 gap-2">

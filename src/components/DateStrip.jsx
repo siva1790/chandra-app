@@ -142,7 +142,6 @@ const DateStrip = ({ date, onDateChange, onPickerSelect, onTodaySelect, mode = '
         onSelect={(d) => {
           if (onPickerSelect) onPickerSelect(d)
           else onDateChange(d)
-          closePicker()
         }}
         triggerRef={pickerTriggerRef}
         monthOnly={monthOnly}

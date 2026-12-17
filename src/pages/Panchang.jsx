@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { eclipseTypeLabel, lunarTotalityLabel } from '../eclipseUtils'
 import DateStrip from '../components/DateStrip'
 import { getAdditionalTithi, getLunarMonthLabels, getPanchang } from '../panchangCalculations.js'
@@ -15,6 +15,7 @@ import PanchangUpcoming from '../components/PanchangUpcoming.jsx'
 import PanchangIcon from '../components/PanchangIcon.jsx'
 import CityPageLinks from '../components/CityPageLinks.jsx'
 import Button from '../components/ui/Button.jsx'
+import Disclosure from '../components/ui/Disclosure.jsx'
 import { Clock, Moon, Star, Sun, Calendar as CalendarIcon, Sunrise, Sunset, Sparkles, AlertTriangle, Timer, ChevronDown, BookOpen } from 'lucide-react'
 import './Panchang.css'
 
@@ -482,49 +483,53 @@ const Panchang = ({ active, location, initialDate, todayKey, eventTarget, onDate
 
 // ── Sub-components ────────────────────────────────────────────────
 
-const AccordionSection = ({ title, isOpen, onToggle, onLearn, learnLabel, children, className = '' }) => (
-  <div className={`panchang-panel overflow-hidden rounded-card border border-white/10 bg-chandra-bg-surface ${className}`}>
-    <div className="panchang-panel-heading flex min-h-[60px] items-center px-5 py-2">
-      <h2 className="min-w-0 flex-1 text-card-title text-chandra-gold">
-      <button
-        onClick={onToggle}
-        aria-expanded={isOpen}
-        className="w-full rounded-control py-2 pr-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chandra-focus"
-      >
-        {title}
-      </button>
-      </h2>
-      {onLearn && (
+const AccordionSection = ({ title, isOpen, onToggle, onLearn, learnLabel, children, className = '' }) => {
+  const contentId = useId()
+  return (
+    <div data-expanded={isOpen} className={`panchang-panel overflow-hidden rounded-card border border-white/10 bg-chandra-bg-surface ${className}`}>
+      <div className="panchang-panel-heading flex min-h-[60px] items-center px-5 py-2">
+        <h2 className="min-w-0 flex-1 text-card-title text-chandra-gold">
+          <button
+            type="button"
+            onClick={onToggle}
+            aria-expanded={isOpen}
+            aria-controls={contentId}
+            className="w-full rounded-control py-2 pr-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chandra-focus"
+          >
+            {title}
+          </button>
+        </h2>
+        {onLearn && (
+          <button
+            type="button"
+            onClick={onLearn}
+            aria-label={learnLabel || `Learn about ${title}`}
+            className="flex shrink-0 items-center justify-center rounded-icon text-chandra-gold hover:bg-chandra-gold/10 active:bg-chandra-gold/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chandra-focus"
+          >
+            <BookOpen size={16} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        )}
         <button
           type="button"
-          onClick={onLearn}
-          aria-label={learnLabel || `Learn about ${title}`}
-          className="flex shrink-0 items-center justify-center rounded-icon text-chandra-gold hover:bg-chandra-gold/10 active:bg-chandra-gold/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chandra-focus"
+          onClick={onToggle}
+          aria-label={isOpen ? `Collapse ${title}` : `Expand ${title}`}
+          aria-controls={contentId}
+          className="flex shrink-0 items-center justify-center rounded-icon hover:bg-chandra-bg-elevated active:bg-chandra-bg-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chandra-focus"
         >
-          <BookOpen size={16} strokeWidth={1.75} aria-hidden="true" />
+          <ChevronDown
+            size={16}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            className={`disclosure-caret text-chandra-text-secondary ${isOpen ? 'rotate-180' : ''}`}
+          />
         </button>
-      )}
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-label={isOpen ? `Collapse ${title}` : `Expand ${title}`}
-        className="flex shrink-0 items-center justify-center rounded-icon hover:bg-chandra-bg-elevated active:bg-chandra-bg-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-chandra-focus"
-      >
-        <ChevronDown
-          size={16}
-          strokeWidth={1.75}
-          aria-hidden="true"
-          className={`text-chandra-text-secondary transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-        />
-      </button>
-    </div>
-    {isOpen && (
-      <div className="panchang-panel-content px-5 pb-5">
-        {children}
       </div>
-    )}
-  </div>
-)
+      <Disclosure id={contentId} open={isOpen}>
+        <div className="panchang-panel-content px-5 pb-5">{children}</div>
+      </Disclosure>
+    </div>
+  )
+}
 
 const PanchangRow = ({ icon: Icon, label, value, sub, highlight }) => (
   <div className="panchang-row flex items-center justify-between border-b border-white/10 py-2 last:border-0">

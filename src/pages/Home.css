@@ -67,9 +67,6 @@
   .day-view-cities nav { padding: 18px; }
   .day-view-cities nav > div { column-gap: 18px; }
   .day-view-cities a { font-size: var(--type-support-size); }
-  .day-view-page [role="dialog"] { top: 50%; bottom: auto; transform: translateY(-50%); max-height: calc(100dvh - 48px); overflow-y: auto; border: 1px solid var(--border-default); border-radius: var(--radius-dialog); transition: none; }
-  .day-view-page [role="dialog"][aria-hidden="true"] { visibility: hidden; }
-  .day-view-page [role="dialog"] > div:first-child { border-radius: var(--radius-dialog); }
 }
 
 @media (min-width: 1024px) {

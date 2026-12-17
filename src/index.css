@@ -111,6 +111,78 @@ select, textarea {
   outline-offset: var(--focus-ring-offset);
 }
 
+/* Disclosures leave the layout at their own content height, including wrapped and dynamic text. */
+.disclosure { display: grid; grid-template-rows: 0fr; visibility: hidden; }
+.disclosure[data-open="true"] { grid-template-rows: 1fr; visibility: visible; }
+.disclosure-clip { min-height: 0; min-width: 0; overflow: clip; }
+.native-disclosure:not([open]) > .disclosure-clip { interactivity: inert; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .disclosure {
+    --disclosure-duration: var(--dur-base);
+    transition: grid-template-rows var(--disclosure-duration) var(--ease-out), visibility 0s var(--disclosure-duration);
+  }
+  .disclosure[data-duration="slow"] { --disclosure-duration: var(--dur-slow); }
+  .disclosure[data-open="true"] { transition-delay: 0s; }
+  .disclosure-caret { transition: transform var(--dur-base) var(--ease-out); }
+
+  /* Keep native details usable without JavaScript. Size the visible content
+   * explicitly so the browser can interpolate both the opening and closing. */
+  @supports selector(::details-content) and (interpolate-size: allow-keywords) and (interactivity: inert) {
+    .native-disclosure::details-content {
+      content-visibility: visible;
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      overflow: clip;
+      transition: block-size var(--dur-base) var(--ease-out);
+    }
+    .native-disclosure[open]::details-content { block-size: auto; }
+    .native-disclosure > .disclosure-clip {
+      visibility: hidden;
+      transition: visibility 0s var(--dur-base);
+    }
+    .native-disclosure[open] > .disclosure-clip {
+      visibility: visible;
+      transition-delay: 0s;
+    }
+  }
+}
+
+/* Shared date pickers slide from the bottom or move a few pixels in centered dialogs. */
+.date-picker-sheet {
+  --picker-rest-position: 0%;
+  --picker-closed-position: 100%;
+  transform: translateY(var(--picker-rest-position));
+}
+.date-picker-sheet[aria-hidden="true"] {
+  transform: translateY(var(--picker-closed-position));
+  visibility: hidden;
+}
+@media (min-width: 768px) {
+  .date-picker-sheet {
+    --picker-rest-position: -50%;
+    --picker-closed-position: calc(-50% + var(--space-sm));
+    inset: 50% var(--space-md) auto;
+    max-width: 28rem;
+    max-height: calc(100dvh - 48px);
+    margin-inline: auto;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-dialog);
+  }
+  .date-picker-sheet .sheet-handle { visibility: hidden; }
+  .date-picker-sheet[aria-hidden="true"] { opacity: 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .date-picker-backdrop { transition: opacity var(--dur-slow) var(--ease-out); }
+  .date-picker-sheet {
+    transition: transform var(--dur-slow) var(--ease-out), opacity var(--dur-slow) var(--ease-out), visibility 0s;
+  }
+  .date-picker-sheet[aria-hidden="true"] {
+    transition-timing-function: var(--ease-in);
+    transition-delay: 0s, 0s, var(--dur-slow);
+  }
+}
+
 /* Shared native select caret and segmented controls. */
 select.chandra-select, :is(.calendar-page, .events-page) .calendar-tradition select {
   appearance: none;
@@ -126,6 +198,9 @@ select.chandra-select:dir(rtl), :is(.calendar-page, .events-page) .calendar-trad
 }
 
 .segmented-control {
+  --selection-offset: calc(100% + 6px);
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(var(--touch-target), 1fr);
@@ -133,6 +208,22 @@ select.chandra-select:dir(rtl), :is(.calendar-page, .events-page) .calendar-trad
   border-radius: var(--radius-control);
   background: var(--bg-primary);
   box-shadow: inset 0 0 0 1px var(--border-default);
+}
+.segmented-control::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset-block: 3px;
+  inset-inline-start: 3px;
+  width: calc(50% - 6px);
+  border-radius: var(--radius-icon);
+  background: color-mix(in srgb, var(--gold) 13%, var(--bg-elevated));
+  transform: translateX(0);
+}
+.segmented-control:dir(rtl) { --selection-offset: calc(-100% - 6px); }
+.segmented-control:has(> :nth-child(2)[aria-pressed="true"], > :nth-child(2) input:checked)::before {
+  transform: translateX(var(--selection-offset));
 }
 .segmented-control > button, .segmented-control > label > span {
   display: flex;
@@ -154,10 +245,9 @@ select.chandra-select:dir(rtl), :is(.calendar-page, .events-page) .calendar-trad
 .segmented-control > label { position: relative; display: grid; min-width: 0; }
 .segmented-control > label > span { padding-inline: 2px; }
 .segmented-control input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
-.segmented-control > :where(button:enabled:hover),
-.segmented-control > :where(label:has(input:enabled):hover) > span { background-color: var(--bg-surface); }
+.segmented-control > :where(button:enabled:hover:not([aria-pressed="true"])),
+.segmented-control > :where(label:has(input:enabled:not(:checked)):hover) > span { background-color: var(--bg-surface); }
 .segmented-control > button[aria-pressed="true"], .segmented-control input:checked + span {
-  background-color: color-mix(in srgb, var(--gold) 13%, var(--bg-elevated));
   color: var(--gold);
   font-weight: 600;
 }
@@ -168,6 +258,13 @@ select.chandra-select:dir(rtl), :is(.calendar-page, .events-page) .calendar-trad
 }
 .segmented-control > button:disabled, .segmented-control input:disabled + span { opacity: .6; cursor: not-allowed; }
 .segmented-control input:disabled { cursor: not-allowed; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .segmented-control::before, .toggle-thumb { transition: transform var(--dur-base) var(--ease-out); }
+  .segmented-control > button, .segmented-control > label > span, .toggle-track, .events-filter-chip {
+    transition: color var(--dur-base) var(--ease-out), background-color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  }
+}
 
 @media (forced-colors: active) {
   select.chandra-select, :is(.calendar-page, .events-page) .calendar-tradition select {
@@ -202,6 +299,6 @@ select.chandra-select:dir(rtl), :is(.calendar-page, .events-page) .calendar-trad
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }

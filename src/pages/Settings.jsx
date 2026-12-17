@@ -836,14 +836,16 @@ const Settings = ({ onOpenSubscribe, onLearn, onBack, returnLabel = 'Panchang', 
               </label>
             ))}
           </fieldset>
-          <details className="settings-calendar-guide mt-6 border-t border-white/10 pt-3">
+          <details className="settings-calendar-guide native-disclosure mt-6 border-t border-white/10 pt-3">
             <summary className="flex min-h-[44px] cursor-pointer items-center justify-between gap-3 rounded-control text-control text-chandra-focus">
-              Which should I choose?<ChevronDown size={16} aria-hidden="true" />
+              Which should I choose?<ChevronDown className="disclosure-caret" size={16} aria-hidden="true" />
             </summary>
-            <div className="grid gap-5 pt-4 text-support text-chandra-text-secondary">
-              <div><h3 className="mb-2 text-body text-chandra-text-primary font-semibold">Amavasyant (Amanta)</h3><p>Common in South and West India: Karnataka, Tamil Nadu, Andhra Pradesh, Telangana, Kerala, Maharashtra and Gujarat.</p></div>
-              <div><h3 className="mb-2 text-body text-chandra-text-primary font-semibold">Purnimant (Purnimanta)</h3><p>Common in North and Central India: Uttar Pradesh, Bihar, Rajasthan, Punjab, Haryana, Madhya Pradesh and Himachal Pradesh.</p></div>
-              <p className="border-t border-white/10 pt-4">Traditions can vary. Follow the calendar used by your family or local temple.</p>
+            <div className="disclosure-clip">
+              <div className="grid gap-5 pt-4 text-support text-chandra-text-secondary">
+                <div><h3 className="mb-2 text-body text-chandra-text-primary font-semibold">Amavasyant (Amanta)</h3><p>Common in South and West India: Karnataka, Tamil Nadu, Andhra Pradesh, Telangana, Kerala, Maharashtra and Gujarat.</p></div>
+                <div><h3 className="mb-2 text-body text-chandra-text-primary font-semibold">Purnimant (Purnimanta)</h3><p>Common in North and Central India: Uttar Pradesh, Bihar, Rajasthan, Punjab, Haryana, Madhya Pradesh and Himachal Pradesh.</p></div>
+                <p className="border-t border-white/10 pt-4">Traditions can vary. Follow the calendar used by your family or local temple.</p>
+              </div>
             </div>
           </details>
           <p className="settings-calendar-summary mt-2 text-support leading-relaxed text-chandra-text-secondary">Amavasyant is common in South and West India; Purnimant in North and Central India.</p>

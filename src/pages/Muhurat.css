@@ -54,12 +54,11 @@
 }
 .muhurat-filter-heading { display: none; font-size: var(--type-card-size); font-weight: 700; }
 .muhurat-filter-panel {
-  display: none;
+  display: grid;
   gap: var(--space-lg);
   padding: 14px;
   border-top: 1px solid var(--border-default);
 }
-.muhurat-filter-panel[data-expanded="true"] { display: grid; }
 .muhurat-filter-panel fieldset { min-width: 0; }
 .muhurat-filter-panel legend, .muhurat-calendar-type { font-weight: 600; color: var(--text-primary); }
 .muhurat-filter-panel legend { margin-bottom: var(--space-sm); }
@@ -224,7 +223,7 @@
   .muhurat-layout { grid-template-columns: minmax(248px, 26%) minmax(0, 1fr); column-gap: var(--space-lg); }
   .muhurat-filter-toggle { display: none; }
   .muhurat-filter-heading { display: block; }
-  .muhurat-filter-panel { display: grid; border-top: 0; }
+  .muhurat-filter-panel { border-top: 0; }
   .muhurat-date-fields { grid-template-columns: 1fr; }
 }
 @media (min-width: 900px) and (pointer: fine) {

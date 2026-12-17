@@ -57,9 +57,9 @@
   .calendar-page .calendar-day[aria-pressed="true"] .calendar-day-tithi { color: var(--text-primary); }
   .calendar-page .calendar-day[data-has-additional-tithi] .calendar-day-tithi { padding-inline: 2px; overflow-wrap: anywhere; }
   .calendar-page .calendar-legend > .calendar-legend-additional-tithi { display: flex; }
-  :is(.calendar-page, .events-page) [role="dialog"] { top: 50%; bottom: auto; transform: translateY(-50%); max-height: calc(100dvh - 48px); border: 1px solid var(--border-default); border-radius: var(--radius-dialog); transition: none; }
-  :is(.calendar-page, .events-page) [role="dialog"][aria-hidden="true"] { visibility: hidden; }
-  :is(.calendar-page, .events-page) [role="dialog"] > div:first-child > div:nth-child(2) { visibility: hidden; }
+  :is(.calendar-page, .events-page) .calendar-day-sheet { top: 50%; bottom: auto; transform: translateY(-50%); max-height: calc(100dvh - 48px); border: 1px solid var(--border-default); border-radius: var(--radius-dialog); transition: none; }
+  :is(.calendar-page, .events-page) .calendar-day-sheet[aria-hidden="true"] { visibility: hidden; }
+  :is(.calendar-page, .events-page) .calendar-day-sheet > div:first-child > div:nth-child(2) { visibility: hidden; }
 }
 
 @media (min-width: 1024px) {
@@ -170,7 +170,6 @@
 .calendar-options-toggle[aria-expanded="true"] > svg { transform: rotate(180deg); }
 .calendar-options-current { display: block; font-size: var(--type-support-size); font-weight: 400; color: var(--gold); }
 .calendar-options-body { padding: var(--space-sm) var(--space-md) var(--space-md); min-width: 0; }
-.calendar-options-body[hidden] { display: none; }
 .calendar-main,.events-results { grid-area: content; min-width: 0; }
 .calendar-panel { display: flex; flex-direction: column; min-height: 0; }
 .calendar-page:not(.calendar-natural-scroll) .calendar-scroll-area {

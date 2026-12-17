@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowUp, BookOpen, CalendarDays, ChevronDown, Clock, Moon, Sparkles, Star, Sun } from 'lucide-react'
+import Disclosure from '../components/ui/Disclosure.jsx'
 import './Learn.css'
 
 const LEARN_SECTIONS = [
@@ -320,7 +321,10 @@ const Learn = ({ targetSection, active = true, onBack, returnLabel = 'Panchang' 
       {showTop && (
         <button
           type="button"
-          onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          onClick={() => window.scrollTo({
+            top: 0,
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          })}
           className="learn-scroll-top fixed right-4 bottom-24 z-30 w-11 h-11 rounded-pill bg-chandra-gold text-chandra-text-inverse shadow-lg shadow-black/30 flex items-center justify-center active:bg-chandra-gold-active"
           aria-label="Scroll to top"
         >
@@ -332,7 +336,7 @@ const Learn = ({ targetSection, active = true, onBack, returnLabel = 'Panchang' 
 }
 
 const LearnSection = ({ section, number, open, onToggle }) => (
-  <details id={section.id} open={open} onToggle={event => onToggle(section.id, event.currentTarget.open)} className="learn-section scroll-mt-32 bg-chandra-bg-surface border border-[color:var(--border-default)] rounded-card overflow-hidden">
+  <details id={section.id} open={open} onToggle={event => onToggle(section.id, event.currentTarget.open)} className="learn-section native-disclosure scroll-mt-32 bg-chandra-bg-surface border border-[color:var(--border-default)] rounded-card overflow-hidden">
       <summary className="learn-topic-heading flex min-h-[64px] cursor-pointer items-center gap-3 p-5 hover:bg-chandra-bg-elevated focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-chandra-focus">
         <div className="w-9 h-9 rounded-icon bg-chandra-gold/10 border border-chandra-gold/30 flex items-center justify-center shrink-0">
           <section.icon size={17} aria-hidden="true" strokeWidth={1.75} className="text-chandra-gold" />
@@ -342,23 +346,25 @@ const LearnSection = ({ section, number, open, onToggle }) => (
           <h2 className="text-chandra-text-primary mt-1 text-card-title">{section.title}</h2>
           <p className="mt-2 text-sm leading-relaxed text-chandra-text-secondary">{section.summary}</p>
         </div>
-        <ChevronDown size={18} className="learn-topic-caret shrink-0 text-chandra-gold" aria-hidden="true" />
+        <ChevronDown size={18} className="learn-topic-caret disclosure-caret shrink-0 text-chandra-gold" aria-hidden="true" />
       </summary>
 
-    <div className="learn-topic-content px-5 pb-5">
-      <p className="text-chandra-text-primary text-prose">{section.intro}</p>
-      {section.visual && <Visual type={section.visual} />}
+    <div className="disclosure-clip">
+      <div className="learn-topic-content px-5 pb-5">
+        <p className="text-chandra-text-primary text-prose">{section.intro}</p>
+        {section.visual && <Visual type={section.visual} />}
 
-      <div className="mt-4 flex flex-col gap-3">
-        {section.points.map(([label, body]) => (
-          <div key={label} className="rounded-control bg-chandra-bg-elevated border border-[color:var(--border-default)] px-3 py-3">
-            <p className="text-chandra-gold text-xs font-semibold mb-1">{label}</p>
-            <p className="text-chandra-text-primary text-prose">{body}</p>
-          </div>
-        ))}
+        <div className="mt-4 flex flex-col gap-3">
+          {section.points.map(([label, body]) => (
+            <div key={label} className="rounded-control bg-chandra-bg-elevated border border-[color:var(--border-default)] px-3 py-3">
+              <p className="text-chandra-gold text-xs font-semibold mb-1">{label}</p>
+              <p className="text-chandra-text-primary text-prose">{body}</p>
+            </div>
+          ))}
+        </div>
+
+        <ReferenceBlocks sectionId={section.id} />
       </div>
-
-      <ReferenceBlocks sectionId={section.id} />
     </div>
   </details>
 )
@@ -423,6 +429,7 @@ const ReferenceBlocks = ({ sectionId }) => {
 
 const ReferenceAccordion = ({ title, note, items, columns }) => {
   const [open, setOpen] = useState(false)
+  const contentId = useId()
 
   return (
     <div className="rounded-inset bg-chandra-bg-primary border border-[color:var(--border-default)] overflow-hidden">
@@ -430,6 +437,7 @@ const ReferenceAccordion = ({ title, note, items, columns }) => {
         type="button"
         onClick={() => setOpen(prev => !prev)}
         aria-expanded={open}
+        aria-controls={contentId}
         className="w-full min-h-[44px] px-4 py-3 flex items-center justify-between gap-3 text-left"
       >
         <div className="min-w-0">
@@ -438,7 +446,7 @@ const ReferenceAccordion = ({ title, note, items, columns }) => {
         </div>
         <span className="text-chandra-gold text-lg leading-none shrink-0" aria-hidden="true">{open ? '-' : '+'}</span>
       </button>
-      {open && (
+      <Disclosure id={contentId} open={open}>
         <div className="border-t border-[color:var(--border-default)]">
           {columns && (
             <div className="learn-reference-columns grid grid-cols-[0.9fr_0.9fr_1.4fr] gap-2 px-4 py-2 bg-chandra-bg-surface text-chandra-text-secondary text-meta uppercase tracking-wider">
@@ -451,7 +459,7 @@ const ReferenceAccordion = ({ title, note, items, columns }) => {
             ))}
           </div>
         </div>
-      )}
+      </Disclosure>
     </div>
   )
 }
