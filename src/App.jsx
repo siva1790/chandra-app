@@ -72,7 +72,7 @@ function App() {
         return
       }
       const legacyTab = ['home', 'today'].includes(hash) ? 'panchang' : hash
-      if (Object.hasOwn(APP_PATHS, legacyTab)) {
+      if (legacyTab !== 'learn' && Object.hasOwn(APP_PATHS, legacyTab)) {
         window.history.replaceState(null, '', APP_PATHS[legacyTab] + window.location.search)
         syncedUrl.current = window.location.href
         setScreen(legacyTab)
@@ -85,6 +85,7 @@ function App() {
         return
       }
       if (hash !== 'learn' && !hash.startsWith('learn/')) {
+        if (pathScreen === 'learn') setLearnTarget(null)
         setScreen(pathScreen)
         trackPageView(TAB_NAMES[pathScreen])
         return
@@ -185,7 +186,7 @@ function App() {
     setScreen(returnScreen)
     setLearnTarget(null)
     setLearnReturnContext(null)
-    if (window.location.hash.startsWith('#learn')) {
+    if (getAppScreen(window.location.pathname) === 'learn' || window.location.hash.startsWith('#learn')) {
       const path = APP_PATHS[returnScreen] || '/'
       const hash = APP_PATHS[returnScreen] ? '' : `#${returnScreen}`
       window.history.replaceState(null, '', path + window.location.search + hash)

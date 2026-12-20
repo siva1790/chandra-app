@@ -1,7 +1,13 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import { createContext, useContext, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, ArrowUp, BookOpen, CalendarDays, ChevronDown, Clock, Moon, Sparkles, Star, Sun } from 'lucide-react'
 import Disclosure from '../components/ui/Disclosure.jsx'
 import './Learn.css'
+
+const StaticGuide = createContext(false)
+
+export function LearnSnapshot() {
+  return <StaticGuide.Provider value={true}><Learn /></StaticGuide.Provider>
+}
 
 const LEARN_SECTIONS = [
   {
@@ -227,6 +233,7 @@ const Learn = ({ targetSection, active = true, onBack, returnLabel = 'Panchang' 
   const [showTop, setShowTop] = useState(false)
   const titleRef = useRef(null)
   const sectionIds = useMemo(() => new Set(LEARN_SECTIONS.map(section => section.id)), [])
+  const snapshot = useContext(StaticGuide)
   const [openTopics, setOpenTopics] = useState(() => new Set(sectionIds.has(targetSection) ? [targetSection] : []))
   const allOpen = openTopics.size === LEARN_SECTIONS.length
 
@@ -273,7 +280,7 @@ const Learn = ({ targetSection, active = true, onBack, returnLabel = 'Panchang' 
 
   return (
     <div id="top" className="learn-page min-h-screen px-4 pt-3 pb-32 mx-auto">
-      <div className="learn-backbar sticky top-14 z-30 -mx-4 mb-5 border-b border-[color:var(--border-default)] bg-chandra-bg-primary px-4 py-2 backdrop-blur">
+      {!snapshot && <div className="learn-backbar sticky top-14 z-30 -mx-4 mb-5 border-b border-[color:var(--border-default)] bg-chandra-bg-primary px-4 py-2 backdrop-blur">
         <button
           type="button"
           onClick={onBack}
@@ -283,7 +290,7 @@ const Learn = ({ targetSection, active = true, onBack, returnLabel = 'Panchang' 
           <ArrowLeft size={18} aria-hidden="true" strokeWidth={1.9} className="text-chandra-gold shrink-0" />
           <span>Back to {returnLabel}</span>
         </button>
-      </div>
+      </div>}
       <header className="mb-6">
         <div className="flex items-center gap-2 text-chandra-gold mb-3">
           <BookOpen size={20} aria-hidden="true" strokeWidth={1.75} />
@@ -292,7 +299,7 @@ const Learn = ({ targetSection, active = true, onBack, returnLabel = 'Panchang' 
         <h1 ref={titleRef} tabIndex={-1} className="text-chandra-text-primary focus:outline-none text-page-title">A Gentle Guide To Panchang Terms</h1>
         <p className="text-chandra-text-secondary text-prose mt-3">
           Learn the science and cultural meaning behind the words you see in Chandra.
-          Open a topic below, or expand all to read the complete guide.
+          {!snapshot && 'Open a topic below, or expand all to read the complete guide.'}
         </p>
       </header>
 
@@ -305,16 +312,16 @@ const Learn = ({ targetSection, active = true, onBack, returnLabel = 'Panchang' 
         </p>
       </section>
 
-      <div className="learn-topic-tools mb-4 flex items-center justify-between gap-3">
+      {!snapshot && <div className="learn-topic-tools mb-4 flex items-center justify-between gap-3">
         <p className="text-sm text-chandra-text-secondary">Choose a topic to explore</p>
         <button type="button" onClick={() => setOpenTopics(allOpen ? new Set() : new Set(LEARN_SECTIONS.map(section => section.id)))} className="min-h-[44px] shrink-0 rounded-control px-3 py-2 text-sm font-semibold text-chandra-gold hover:bg-chandra-bg-elevated active:bg-chandra-bg-primary">
           {allOpen ? 'Collapse all' : 'Expand all'}
         </button>
-      </div>
+      </div>}
 
       <div className="flex flex-col gap-5">
         {LEARN_SECTIONS.map((section, index) => (
-          <LearnSection key={section.id} section={section} number={index + 1} open={openTopics.has(section.id)} onToggle={toggleTopic} />
+          <LearnSection key={section.id} section={section} number={index + 1} open={snapshot || openTopics.has(section.id)} onToggle={toggleTopic} />
         ))}
       </div>
 
@@ -428,24 +435,28 @@ const ReferenceBlocks = ({ sectionId }) => {
 }
 
 const ReferenceAccordion = ({ title, note, items, columns }) => {
-  const [open, setOpen] = useState(false)
+  const snapshot = useContext(StaticGuide)
+  const [open, setOpen] = useState(snapshot)
+  const Heading = snapshot ? 'div' : 'button'
   const contentId = useId()
 
   return (
     <div className="rounded-inset bg-chandra-bg-primary border border-[color:var(--border-default)] overflow-hidden">
-      <button
-        type="button"
-        onClick={() => setOpen(prev => !prev)}
-        aria-expanded={open}
-        aria-controls={contentId}
+      <Heading
+        {...(!snapshot && {
+          type: 'button',
+          onClick: () => setOpen(prev => !prev),
+          'aria-expanded': open,
+          'aria-controls': contentId,
+        })}
         className="w-full min-h-[44px] px-4 py-3 flex items-center justify-between gap-3 text-left"
       >
         <div className="min-w-0">
           <p className="text-chandra-gold text-sm font-semibold">{title}</p>
           {note && <p className="text-chandra-text-secondary text-xs leading-relaxed mt-1">{note}</p>}
         </div>
-        <span className="text-chandra-gold text-lg leading-none shrink-0" aria-hidden="true">{open ? '-' : '+'}</span>
-      </button>
+        {!snapshot && <span className="text-chandra-gold text-lg leading-none shrink-0" aria-hidden="true">{open ? '-' : '+'}</span>}
+      </Heading>
       <Disclosure id={contentId} open={open}>
         <div className="border-t border-[color:var(--border-default)]">
           {columns && (

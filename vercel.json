@@ -13,6 +13,10 @@
       "destination": "/events/index.html"
     },
     {
+      "source": "/learn",
+      "destination": "/learn/index.html"
+    },
+    {
       "source": "/muhurat",
       "destination": "/muhurat/index.html"
     },
@@ -86,6 +90,16 @@
     {
       "source": "/events/index.html",
       "destination": "/events",
+      "permanent": true
+    },
+    {
+      "source": "/learn/",
+      "destination": "/learn",
+      "permanent": true
+    },
+    {
+      "source": "/learn/index.html",
+      "destination": "/learn",
       "permanent": true
     },
     {

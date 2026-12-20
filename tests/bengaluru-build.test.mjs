@@ -84,6 +84,7 @@ test('each main menu route contains a distinct snapshot and links to the other r
     panchang: /<h1>Daily Panchang<\/h1>[\s\S]*<dt>Tithi<\/dt>/,
     calendar: /<h1>Hindu Calendar<\/h1>[\s\S]*<tbody><tr>/,
     events: /<h1>Hindu Festivals, Vrats & Eclipses<\/h1>[\s\S]*<ul><li><time /,
+    learn: /<h1[^>]*>A Gentle Guide To Panchang Terms<\/h1>/,
     muhurat: /<h1>Muhurat \(Muhurtam\)<\/h1>[\s\S]*Hyderabad · Telugu Amavasyant[\s\S]*Vivaham/,
   }
   const titles = new Set()
@@ -123,4 +124,13 @@ test('each app page has a dark background and shows its snapshot only with JavaS
     assert.ok(fallback, `${path} should have an empty React root and a noscript fallback`)
     assert.match(fallback[1], content)
   }
+})
+
+test('Learn ships all topics and expanded references in the initial document', async () => {
+  const html = await readFile(new URL('../dist/learn/index.html', import.meta.url), 'utf8')
+  assert.match(html, /<div id="root"><main>/)
+  assert.equal([...html.matchAll(/<details[^>]* open/g)].length, 8)
+  assert.match(html, /Kimstughna/)
+  assert.match(html, /Revati/)
+  assert.doesNotMatch(html, /data-open="false"|<button|<noscript>/)
 })

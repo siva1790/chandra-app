@@ -26,6 +26,11 @@ const pages = {
     heading: 'Hindu Festivals, Vrats & Eclipses',
     description: 'Find dates for Hindu festivals, Ekadashi, Pradosh Vrat, new and full moons, and eclipses in Chandra’s monthly Events view.',
   },
+  learn: {
+    title: 'Learn Panchang Terms | Chandra',
+    heading: 'A Gentle Guide To Panchang Terms',
+    description: 'Explore Tithi, Nakshatra, daily timings and the calendar traditions used in Chandra.',
+  },
   muhurat: {
     title: 'Muhurat Calendar & Ceremony Times | Chandra',
     heading: 'Muhurat (Muhurtam)',
@@ -104,9 +109,13 @@ function renderSnapshot(screen, body) {
     ['calendar', 'Calendar'],
     ['events', 'Events'],
     ['muhurat', 'Muhurat'],
+    ['learn', 'Learn'],
   ].map(([id, label]) =>
     `<a href="${APP_PATHS[id]}"${screen === id ? ' aria-current="page"' : ''}>${label}</a>`,
   ).join(' · ')
+  if (screen === 'learn') {
+    return `<main><nav class="p-4 text-center text-chandra-gold" aria-label="Main navigation">${menu}</nav>${body}</main>`
+  }
   return `<main class="panchang-page">
     <nav aria-label="Main navigation">${menu} · <a href="${LEARN_PATH}">Learn Panchang basics</a></nav>
     <h1>${pages[screen].heading}</h1>
@@ -115,7 +124,7 @@ function renderSnapshot(screen, body) {
   </main>`
 }
 
-export async function prerenderAppPages(dateKey) {
+export async function prerenderAppPages(dateKey, learnHtml) {
   const rootFile = new URL('../dist/index.html', import.meta.url)
   const template = await readFile(rootFile, 'utf8')
   const date = pickerDateFromKey(dateKey)
@@ -129,19 +138,24 @@ export async function prerenderAppPages(dateKey) {
     panchang: renderPanchang(dateKey),
     calendar: renderCalendar(days, month, settings) + renderCalendarDownloads(),
     events: renderEvents(days, month, settings),
+    learn: learnHtml,
     muhurat: renderMuhurat(),
   }
   for (const [screen, path] of Object.entries(APP_PATHS)) {
     const { title, description } = pages[screen]
     const url = site + path
     const snapshot = renderSnapshot(screen, snapshots[screen])
+    // React replaces the readable guide with its interactive version on mount.
+    const markup = screen === 'learn'
+      ? `<div id="root">${snapshot}</div>`
+      : `<div id="root"></div>\n    <noscript>${snapshot}</noscript>`
     const html = template
       .replace(/<title>[^<]*<\/title>/, `<title>${escape(title)}</title>`)
       .replace(/(rel="canonical" href=")[^"]*/, `$1${url}`)
       .replace(/(property="og:url" content=")[^"]*/, `$1${url}`)
       .replace(/((?:property="og:title"|name="twitter:title") content=")[^"]*/g, `$1${escape(title)}`)
       .replace(/((?:name="description"|property="og:description"|name="twitter:description") content=")[^"]*/g, `$1${escape(description)}`)
-      .replace('<div id="root"></div>', () => `<div id="root"></div>\n    <noscript>${snapshot}</noscript>`)
+      .replace('<div id="root"></div>', () => markup)
     const directory = new URL(`../dist${path}/`, import.meta.url)
     await mkdir(directory, { recursive: true })
     await writeFile(new URL('index.html', directory), html)

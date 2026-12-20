@@ -2,6 +2,7 @@ export const APP_PATHS = {
   panchang: '/panchang',
   calendar: '/calendar',
   events: '/events',
+  learn: '/learn',
   muhurat: '/muhurat',
 }
 

@@ -78,6 +78,7 @@ export default function HeaderMenu({ onLearn }) {
         <EllipsisVertical size={22} strokeWidth={1.75} aria-hidden="true" />
       </button>
       {menuOpen && <div ref={menuRef} id={menuId} className="chandra-overflow-menu" role="menu" aria-label="More options" onKeyDown={menuKeyDown}>
+        <a href="/learn" role="menuitem" onClick={() => setMenuOpen(false)}><BookOpen size={18} strokeWidth={1.75} aria-hidden="true" />Learn</a>
         <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setAboutOpen(true) }}><Info size={18} strokeWidth={1.75} aria-hidden="true" />About Chandra</button>
         <a href="/privacy.html" role="menuitem" onClick={() => setMenuOpen(false)}><ShieldCheck size={18} strokeWidth={1.75} aria-hidden="true" />Privacy policy</a>
       </div>}
