@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
 import { PUBLIC_PANCHANG_CITIES, getPublicPanchangCityFromPath } from './src/publicPanchangCities.js'
 import { LEARN_PATH, isPublicLearnPath } from './src/publicLearn.js'
-import { APP_PATHS, getAppScreen } from './src/appRoutes.js'
+import { LEARN_PATHS, APP_PATHS, getAppScreen } from './src/appRoutes.js'
 
 // Vite's SPA fallback otherwise serves the homepage for this extensionless URL.
 // Keep development/preview aligned with the explicit Vercel rewrite.
@@ -13,8 +13,9 @@ const publicPageRoutes = () => {
       const [pathname, query] = (req.url || '').split('?')
       const city = getPublicPanchangCityFromPath(pathname)
       const screen = getAppScreen(pathname)
-      if (screen && pathname.replace(/\/$/, '') === APP_PATHS[screen]) {
-        const entry = preview ? `${APP_PATHS[screen]}/index.html` : '/index.html'
+      const path = pathname.replace(/\/$/, '')
+      if ((screen && path === APP_PATHS[screen]) || LEARN_PATHS.includes(path)) {
+        const entry = preview ? `${path}/index.html` : '/index.html'
         req.url = entry + (query ? `?${query}` : '')
       } else if (isPublicLearnPath(pathname)) {
         req.url = `${LEARN_PATH}/index.html${query ? `?${query}` : ''}`
@@ -68,7 +69,7 @@ export default defineConfig({
       manifest: false,
       injectManifest: {
         // Only precache the app shell
-        globPatterns: ['index.html', 'radius-tokens.css', 'typography-tokens.css', 'assets/**/*.{js,css}'],
+        globPatterns: ['illustrations/*.svg', 'index.html', 'radius-tokens.css', 'typography-tokens.css', 'assets/**/*.{js,css}'],
         globIgnores: ['assets/CalendarPdfPage-*.js'],
       },
       devOptions: {

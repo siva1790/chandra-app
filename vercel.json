@@ -21,6 +21,38 @@
       "destination": "/muhurat/index.html"
     },
     {
+      "source": "/learn/festivals",
+      "destination": "/learn/festivals/index.html"
+    },
+    {
+      "source": "/learn/vaikunta-ekadashi",
+      "destination": "/learn/vaikunta-ekadashi/index.html"
+    },
+    {
+      "source": "/learn/makar-sankranti",
+      "destination": "/learn/makar-sankranti/index.html"
+    },
+    {
+      "source": "/learn/maha-shivaratri",
+      "destination": "/learn/maha-shivaratri/index.html"
+    },
+    {
+      "source": "/learn/holika-dahan",
+      "destination": "/learn/holika-dahan/index.html"
+    },
+    {
+      "source": "/learn/holi",
+      "destination": "/learn/holi/index.html"
+    },
+    {
+      "source": "/learn/buddha-purnima",
+      "destination": "/learn/buddha-purnima/index.html"
+    },
+    {
+      "source": "/learn/diwali",
+      "destination": "/learn/diwali/index.html"
+    },
+    {
       "source": "/panchang/bengaluru",
       "destination": "/panchang/bengaluru/index.html"
     },
@@ -110,6 +142,86 @@
     {
       "source": "/muhurat/index.html",
       "destination": "/muhurat",
+      "permanent": true
+    },
+    {
+      "source": "/learn/festivals/",
+      "destination": "/learn/festivals",
+      "permanent": true
+    },
+    {
+      "source": "/learn/festivals/index.html",
+      "destination": "/learn/festivals",
+      "permanent": true
+    },
+    {
+      "source": "/learn/vaikunta-ekadashi/",
+      "destination": "/learn/vaikunta-ekadashi",
+      "permanent": true
+    },
+    {
+      "source": "/learn/vaikunta-ekadashi/index.html",
+      "destination": "/learn/vaikunta-ekadashi",
+      "permanent": true
+    },
+    {
+      "source": "/learn/makar-sankranti/",
+      "destination": "/learn/makar-sankranti",
+      "permanent": true
+    },
+    {
+      "source": "/learn/makar-sankranti/index.html",
+      "destination": "/learn/makar-sankranti",
+      "permanent": true
+    },
+    {
+      "source": "/learn/maha-shivaratri/",
+      "destination": "/learn/maha-shivaratri",
+      "permanent": true
+    },
+    {
+      "source": "/learn/maha-shivaratri/index.html",
+      "destination": "/learn/maha-shivaratri",
+      "permanent": true
+    },
+    {
+      "source": "/learn/holika-dahan/",
+      "destination": "/learn/holika-dahan",
+      "permanent": true
+    },
+    {
+      "source": "/learn/holika-dahan/index.html",
+      "destination": "/learn/holika-dahan",
+      "permanent": true
+    },
+    {
+      "source": "/learn/holi/",
+      "destination": "/learn/holi",
+      "permanent": true
+    },
+    {
+      "source": "/learn/holi/index.html",
+      "destination": "/learn/holi",
+      "permanent": true
+    },
+    {
+      "source": "/learn/buddha-purnima/",
+      "destination": "/learn/buddha-purnima",
+      "permanent": true
+    },
+    {
+      "source": "/learn/buddha-purnima/index.html",
+      "destination": "/learn/buddha-purnima",
+      "permanent": true
+    },
+    {
+      "source": "/learn/diwali/",
+      "destination": "/learn/diwali",
+      "permanent": true
+    },
+    {
+      "source": "/learn/diwali/index.html",
+      "destination": "/learn/diwali",
       "permanent": true
     },
     {

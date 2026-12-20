@@ -1,0 +1,60 @@
+.learn-library { padding-block: 24px; overflow-wrap: anywhere; color: var(--text-primary); }
+.ll-title, .ll-content > article h1 { font-size: var(--type-page-size); font-weight: 700; line-height: 1.25; margin-bottom: 20px; }
+.ll-layout { display: grid; grid-template-columns: 244px minmax(0, 1fr); gap: 24px; align-items: start; }
+.ll-layout > nav, .ll-cards > a, .ll-content > article, .ll-tools label, .ll-row button {
+  background: var(--bg-surface); border: 1px solid var(--border-default); border-radius: var(--radius-card); overflow: hidden;
+}
+.ll-layout > nav { position: sticky; top: 88px; padding: 8px; }
+.ll-layout > nav a, .ll-row, .ll-row > *, .ll-tools label, .ll-cards span, .ll-cards h2, .ll-dates time, .ll-content article > div > a {
+  display: flex; align-items: center; gap: 8px;
+}
+.ll-layout svg { flex-shrink: 0; }
+.ll-layout > nav a, .ll-row button, .ll-content > p button { min-height: 48px; padding: 0 12px; border-radius: var(--radius-control); font-size: var(--type-support-size); font-weight: 600; color: var(--text-secondary); }
+.ll-layout > nav svg:last-child { margin-left: auto; }
+.ll-layout > nav a:is(:hover,[aria-current]) { background: color-mix(in srgb,var(--gold) 10%, transparent); color: var(--gold); }
+.ll-row, .ll-cards h2 { justify-content: space-between; }
+.ll-row { flex-wrap: wrap; color: var(--text-secondary); font-size: var(--type-support-size); }
+.ll-row h1 { font-size: var(--type-card-size); color: var(--text-primary); font-weight: 700; }
+.ll-row a, .ll-row button, .ll-layout article a, .ll-dates time, .ll-content > p button, .ll-cards span, .ll-cards svg { color: var(--gold); }
+.ll-row a, .ll-content article > div > a { min-height: 44px; }
+.ll-tools { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; margin: 16px 0 20px; }
+.ll-tools label { position: relative; min-width: 0; border-radius: var(--radius-control); }
+.ll-tools input, .ll-tools select { width: 100%; min-height: 46px; min-width: 0; padding: 0 14px; background: var(--bg-surface); color: var(--text-primary); appearance: none; }
+.ll-tools input { padding-left: 42px; }
+.ll-tools select { padding-right: 40px; cursor: pointer; }
+.ll-tools svg { position: absolute; right: 12px; pointer-events: none; }
+.ll-tools svg:first-child { left: 14px; color: var(--text-secondary); }
+.ll-tools label:focus-within, .ll-cards > a:hover { border-color: var(--gold); }
+.ll-count { margin: 12px 0; }
+.ll-cards { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.ll-cards img, .ll-content article > img { width: 100%; aspect-ratio: 2.25; object-fit: cover; }
+.ll-cards > a > div { padding: 16px; }
+.ll-cards span, .ll-cards p { font-size: var(--type-support-size); }
+.ll-cards h2 { font-size: var(--type-card-size); font-weight: 700; line-height: 1.35; margin: 8px 0 4px; }
+.ll-cards p, .ll-dates small, .ll-content article p { color: var(--text-secondary); }
+.ll-content > article { margin-top: 16px; }
+.ll-content > article > div { max-width: 740px; padding: 24px; margin: auto; }
+.ll-dates { border-left: 3px solid var(--gold); padding-left: 16px; margin-bottom: 24px; }
+.ll-dates time { margin-bottom: 4px; font-weight: 600; }
+.ll-content article p { font-size: var(--type-reading-size); line-height: 1.75; margin-bottom: 16px; }
+.ll-content article h2 { margin: 28px 0 10px; font-size: var(--type-card-size); font-weight: 700; }
+.ll-content article li { margin: 12px 0; }
+.ll-content article li a { text-decoration: underline; text-underline-offset: 3px; }
+.ll-content .learn-page { padding: 0; margin: 0; }
+@media(max-width: 1050px) {
+  .ll-cards { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ll-tools { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .ll-tools label:first-child { grid-column: 1/-1; }
+}
+@media(max-width: 850px) {
+  .ll-layout { grid-template-columns: minmax(0,1fr); }
+  .ll-layout > nav { position: static; display: flex; padding: 4px; }
+  .ll-layout > nav a { flex: 1; justify-content: center; padding: 4px; text-align: center; }
+  .ll-layout > nav svg:last-child { display: none; }
+}
+@media(max-width: 560px) {
+  .ll-layout > nav svg { display: none; }
+  .ll-cards, .ll-tools { grid-template-columns: minmax(0,1fr); }
+  .ll-tools { gap: 8px; }
+  .ll-content > article > div { padding: 16px; }
+}

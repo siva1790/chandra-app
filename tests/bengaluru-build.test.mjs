@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { APP_PATHS, getAppScreen } from '../src/appRoutes.js'
+import { LEARN_PATHS, APP_PATHS, getAppScreen } from '../src/appRoutes.js'
 
 const html = (await readFile(new URL('../dist/panchang/bengaluru/index.html', import.meta.url), 'utf8')).replaceAll('<!-- -->', '')
 
@@ -70,7 +70,7 @@ test('all enabled city pages have local content, unique metadata, and correct sn
     assert.ok(config.rewrites.some(route => route.source === city.path && route.destination === city.path + '/index.html'))
     assert.ok(sitemap.includes('https://chandrapanchang.app' + city.path))
   }
-  assert.equal([...sitemap.matchAll(/<loc>/g)].length, PUBLIC_PANCHANG_CITIES.length + Object.keys(APP_PATHS).length + 1)
+  assert.equal([...sitemap.matchAll(/<loc>/g)].length, PUBLIC_PANCHANG_CITIES.length + Object.keys(APP_PATHS).length + LEARN_PATHS.length + 1)
   assert.ok(!sitemap.includes('/panchang/unknown'))
   assert.ok(robots.includes('Sitemap: https://chandrapanchang.app/sitemap.xml'))
 })

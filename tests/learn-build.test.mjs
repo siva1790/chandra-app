@@ -1,5 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { LEARN_PATHS, getAppScreen } from '../src/appRoutes.js'
+import { learnDates } from '../src/learnDates.js'
+import articles from '../src/learnArticles.json' with { type: 'json' }
 import { readFile } from 'node:fs/promises'
 import { LEARN_PATH, isPublicLearnPath } from '../src/publicLearn.js'
 
@@ -46,4 +50,37 @@ test('Learn routing, canonical variants and sitemap entry are published together
   const sitemap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8')
   assert.ok(sitemap.includes(`https://chandrapanchang.app${LEARN_PATH}`))
   assert.ok(!sitemap.includes('#learn'))
+})
+
+test('Learn has crawlable, illustrated, independently shareable articles', () => {
+  const read = path => readFileSync(path, 'utf8')
+  const sitemap = read('dist/sitemap.xml')
+  const { rewrites } = JSON.parse(read('vercel.json'))
+  const directory = read('dist/learn/festivals/index.html')
+  assert.ok(read('dist/learn/index.html').includes('href="/learn/festivals"'))
+  assert.equal(articles.length, 7)
+  assert.deepEqual(LEARN_PATHS, ['/learn/festivals', ...articles.map(a => '/learn/' + a.slug)])
+  for (const path of LEARN_PATHS) {
+    const html = read('dist' + path + '/index.html')
+    assert.equal(getAppScreen(path), 'learn')
+    assert.ok(rewrites.some(r => r.source === path && r.destination === path + '/index.html'))
+    assert.ok(sitemap.includes(path + '</loc>'))
+    assert.ok(html.includes('rel="canonical" href="https://chandrapanchang.app' + path + '"'))
+    if (path === '/learn/festivals') continue
+    const article = articles.find(a => path === '/learn/' + a.slug)
+    assert.ok(directory.includes('href="' + path + '"'))
+    assert.ok(html.includes(article.body.at(-1).slice(0, 25)))
+    assert.ok(html.includes(article.sources[0][1].split('?')[0]))
+    assert.ok(html.includes('/illustrations/' + article.slug + '.svg'))
+    assert.match(read('dist/illustrations/' + article.slug + '.svg'), /<svg/)
+  }
+})
+
+test('Bengaluru Learn dates span skipped years and distinguish both days of Holi', () => {
+  const dates = (slug, day = '2026-12-20') => learnDates(slug, day, { lat: 12.9716, lon: 77.5946 })
+  assert.deepEqual(dates('vaikunta-ekadashi'), ['2026-12-20', '2028-01-08'])
+  assert.deepEqual(dates('vaikunta-ekadashi', '2026-12-21'), ['2028-01-08'])
+  assert.deepEqual(dates('holika-dahan'), ['2027-03-21'])
+  assert.deepEqual(dates('holi'), ['2027-03-22'])
+  assert.ok(dates('holi', '2027-03-23')[0].startsWith('2028-'))
 })

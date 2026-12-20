@@ -4,6 +4,7 @@ import Calendar from './pages/Calendar'
 import Events from './pages/Events'
 import Panchang from './pages/Panchang'
 import Settings from './pages/Settings'
+import LearnLibrary from './pages/LearnLibrary'
 import Learn from './pages/Learn'
 import { useSettings } from './SettingsContext'
 import { useSubscription } from './SubscriptionContext'
@@ -11,7 +12,7 @@ import { ENABLE_SETTINGS, ENABLE_SUBSCRIPTIONS } from './featureFlags'
 import SubscribeSheet from './components/SubscribeSheet'
 import OfflineBanner from './components/OfflineBanner'
 import { trackPageView } from './analytics'
-import { APP_PATHS, getAppScreen } from './appRoutes'
+import { LEARN_PATHS, APP_PATHS, getAppScreen } from './appRoutes'
 import { indianDateKey, indianDayFromPicker, pickerDateFromKey } from './civilDate.js'
 import PanchangIcon from './components/PanchangIcon.jsx'
 import EventsIcon from './components/EventsIcon.jsx'
@@ -203,8 +204,11 @@ function App() {
     trackPageView(TAB_NAMES[returnScreen])
   }
 
+  const fromGuideLink = window.location.hash.startsWith('#learn')
+  const path = window.location.pathname.replace(/\/$/, '')
+  const learnPath = !fromGuideLink && LEARN_PATHS.includes(path) ? path : '/learn'
   return (
-    <div className={`min-h-screen responsive-app-shell ${screen === 'calendar' ? 'calendar-screen' : ''} ${['panchang', 'muhurat', 'calendar', 'events'].includes(screen) ? 'wide-app-shell' : ''}`}>
+    <div className={`min-h-screen responsive-app-shell ${screen === 'calendar' ? 'calendar-screen' : ''} ${['panchang', 'muhurat', 'calendar', 'events', 'learn'].includes(screen) ? 'wide-app-shell' : ''}`}>
       <a href="#main-content" className="skip-link">Skip to content</a>
 
       {/* ── Persistent Top Bar ── */}
@@ -285,14 +289,14 @@ function App() {
             onLearn={navigateToLearn}
           />
         </div>
-        <div style={{ display: screen === 'learn'    ? 'block' : 'none' }}>
+        {screen === 'learn' && <LearnLibrary path={learnPath} today={todayKey} location={settings}>
           <Learn
             targetSection={learnTarget}
             active={screen === 'learn'}
-            onBack={navigateBackFromLearn}
+            onBack={fromGuideLink ? navigateBackFromLearn : undefined}
             returnLabel={TAB_NAMES[learnReturnContext?.screen] || 'Panchang'}
           />
-        </div>
+        </LearnLibrary>}
       </main>
 
       {/* ── Bottom Navigation ── */}

@@ -2,7 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { build } from 'vite'
 import { PUBLIC_PANCHANG_CITIES } from '../src/publicPanchangCities.js'
 import { LEARN_PATH } from '../src/publicLearn.js'
-import { APP_PATHS } from '../src/appRoutes.js'
+import { LEARN_PATHS, APP_PATHS } from '../src/appRoutes.js'
 import { indianDateKey } from '../src/civilDate.js'
 import { prerenderAppPages } from './prerender-app-pages.mjs'
 
@@ -39,8 +39,8 @@ if (!learnTemplate.includes('<!--learn-html-->')) throw new Error('Missing Learn
 await writeFile(learnFile, learnTemplate.replace('<!--learn-html-->', renderLearn()))
 console.log(`Prerendered ${LEARN_PATH} with all guide topics in HTML.`)
 
-await prerenderAppPages(indianDateKey(), renderSnapshot())
-const urls = [...Object.values(APP_PATHS), ...PUBLIC_PANCHANG_CITIES.map(city => city.path), LEARN_PATH]
+await prerenderAppPages(indianDateKey(), renderSnapshot)
+const urls = [...Object.values(APP_PATHS), ...LEARN_PATHS, ...PUBLIC_PANCHANG_CITIES.map(city => city.path), LEARN_PATH]
 await writeFile(new URL('../dist/sitemap.xml', import.meta.url), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map(path => `<url><loc>https://chandrapanchang.app${path}</loc></url>`).join('')}</urlset>\n`)
 const allows = Object.values(APP_PATHS).map(path => `Allow: ${path}`).join('\n')
 await writeFile(new URL('../dist/robots.txt', import.meta.url), `User-agent: *\nAllow: /\n${allows}\n\nSitemap: https://chandrapanchang.app/sitemap.xml\n`)

@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { APP_PATHS } from '../src/appRoutes.js'
+import articles from '../src/learnArticles.json' with { type: 'json' }
+import { LEARN_PATHS, APP_PATHS } from '../src/appRoutes.js'
 import { getCalendarDay } from '../src/calendarDay.js'
 import { getCalendarEvents } from '../src/calendarEvents.js'
 import { formatIndiaTime, getCityPanchang } from '../src/cityPanchang.js'
@@ -124,7 +125,7 @@ function renderSnapshot(screen, body) {
   </main>`
 }
 
-export async function prerenderAppPages(dateKey, learnHtml) {
+export async function prerenderAppPages(dateKey, renderLearn) {
   const rootFile = new URL('../dist/index.html', import.meta.url)
   const template = await readFile(rootFile, 'utf8')
   const date = pickerDateFromKey(dateKey)
@@ -138,13 +139,19 @@ export async function prerenderAppPages(dateKey, learnHtml) {
     panchang: renderPanchang(dateKey),
     calendar: renderCalendar(days, month, settings) + renderCalendarDownloads(),
     events: renderEvents(days, month, settings),
-    learn: learnHtml,
     muhurat: renderMuhurat(),
   }
-  for (const [screen, path] of Object.entries(APP_PATHS)) {
-    const { title, description } = pages[screen]
+  for (const [screen, path] of [...Object.entries(APP_PATHS), ...LEARN_PATHS.map(path => ['learn', path])]) {
+    const article = articles.find(a => '/learn/' + a.slug === path)
+    const { title, description } = article
+      ? { title: article.title + ' – Dates, Stories and Traditions | Chandra', description: article.summary }
+      : path === '/learn/festivals'
+        ? { title: 'Indian Festivals and Events | Chandra', description: 'Explore upcoming festival dates, stories, rituals and regional celebrations across India.' }
+        : pages[screen]
     const url = site + path
-    const snapshot = renderSnapshot(screen, snapshots[screen])
+    const snapshot = renderSnapshot(screen, screen === 'learn'
+      ? renderLearn(path, dateKey, { ...settings, city: 'Bengaluru' })
+      : snapshots[screen])
     // React replaces the readable guide with its interactive version on mount.
     const markup = screen === 'learn'
       ? `<div id="root">${snapshot}</div>`

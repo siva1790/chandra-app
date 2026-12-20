@@ -280,7 +280,7 @@ const Learn = ({ targetSection, active = true, onBack, returnLabel = 'Panchang' 
 
   return (
     <div id="top" className="learn-page min-h-screen px-4 pt-3 pb-32 mx-auto">
-      {!snapshot && <div className="learn-backbar sticky top-14 z-30 -mx-4 mb-5 border-b border-[color:var(--border-default)] bg-chandra-bg-primary px-4 py-2 backdrop-blur">
+      {!snapshot && onBack && <div className="learn-backbar sticky top-14 z-30 -mx-4 mb-5 border-b border-[color:var(--border-default)] bg-chandra-bg-primary px-4 py-2 backdrop-blur">
         <button
           type="button"
           onClick={onBack}
