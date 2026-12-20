@@ -33,6 +33,7 @@
 'use strict'
 
 const Astronomy = require('astronomy-engine')
+const { createHoliResolver } = require('./holi.mjs')
 const { toSiderealLongitude } = require('./ayanamsha')
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -419,13 +420,13 @@ const ANNUAL_FESTIVALS = [
 
   // ── Phalguna ──────────────────────────────────────────────────────────────
   {
-    masa: 'Phalguna', paksha: 'Shukla', tithi: 15, window: 'pradosh',
+    kind: 'holi', dayOffset: 0,
     name: 'Holika Dahan', emoji: '🔥', type: 'major',
     description: 'Bonfire night — burning of evil',
     genZMessage: "burning the bad vibes tonight so tomorrow we can go full chaos mode 🔥 see you on the other side",
   },
   {
-    masa: 'Phalguna', paksha: 'Krishna', tithi: 1, window: 'sunrise',
+    kind: 'holi', dayOffset: 1,
     name: 'Holi', emoji: '🎨', type: 'major',
     description: 'Festival of colours — morning after Holika Dahan',
     genZMessage: "it's giving: covered in colour, no thoughts, just vibes 🎨 happy Holi bestie",
@@ -705,8 +706,11 @@ const getSolarFestivalsForDate = (utcDate, lat, lon) => {
 
 // ── Annual festival resolver ──────────────────────────────────────────────────
 
+const holiOffset = createHoliResolver(Astronomy, getSunSiderealLon, getISTMidnight, getSunrise, getSunset)
+
 const resolveAnnualFestivalForDate = (date, rule, lat, lon, calendarSystem) => {
   if (rule.kind === 'solarIngress') return false
+  if (rule.kind === 'holi') return holiOffset(date, lat, lon) === rule.dayOffset ? rule : false
   const sample = ruleMatchesWindow(date, rule, lat, lon)
   if (!sample) return false
   if (!displayMasaForRule(date, sample, rule, calendarSystem)) return false

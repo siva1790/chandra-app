@@ -1,3 +1,4 @@
+import { createHoliResolver } from '../functions/holi.mjs'
 import * as Astronomy from 'astronomy-engine'
 import { toSiderealLongitude } from './ayanamsha.js'
 import { startOfCivilDay } from './civilDate.js'
@@ -223,16 +224,10 @@ export const ANNUAL_FESTIVALS = [
   }),
 
   festival('holika-dahan', 'Holika Dahan', '\uD83D\uDD25', 'Bonfire night - burning of evil', {
-    masa: 'Phalguna',
-    paksha: 'Shukla',
-    tithi: 15,
-    window: 'pradosh',
+    kind: 'holi', dayOffset: 0,
   }),
   festival('holi', 'Holi', '\uD83C\uDFA8', 'Festival of colours - morning after Holika Dahan', {
-    masa: 'Phalguna',
-    paksha: 'Krishna',
-    tithi: 1,
-    window: 'sunrise',
+    kind: 'holi', dayOffset: 1,
   }),
 ]
 
@@ -476,8 +471,11 @@ const withComputedFestivalMetadata = (rule, sampleTime) => {
   return rule
 }
 
+const holiOffset = createHoliResolver(Astronomy, sunSiderealLongitude, atStartOfDay, getSunriseForDate, getSunsetForDate)
+
 const resolveAnnualFestivalForDate = (date, rule, lat, lon, calendarSystem, offset) => {
   if (rule.kind === 'solarIngress') return false
+  if (rule.kind === 'holi') return holiOffset(date, lat, lon, offset) === rule.dayOffset ? rule : false
   const sample = ruleMatchesWindow(date, rule, lat, lon, offset)
   if (!sample) return false
   if (!displayMasaForRule(date, sample, rule, calendarSystem)) return false
