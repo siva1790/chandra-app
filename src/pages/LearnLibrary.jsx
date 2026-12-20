@@ -1,3 +1,4 @@
+import CalendarOptionsPanel from '../components/CalendarOptionsPanel.jsx'
 import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, BookOpen, CalendarDays, ChevronDown, ChevronRight, MapPin, Search, Share2, Sun } from 'lucide-react'
 import { pickerDateFromKey } from '../civilDate.js'
@@ -6,6 +7,32 @@ import articles from '../learnArticles.json'
 import './LearnLibrary.css'
 
 const directory = '/learn/festivals'
+const topics = [
+  { href: '/learn', label: 'Panchang basics', Icon: BookOpen },
+  { href: directory, label: 'Festivals and events', Icon: Sun },
+]
+
+function LearnTopics({ path, snapshot }) {
+  const current = topics.find(topic => topic.href === path) ?? topics.find(topic => topic.href === directory)
+  const links = <nav aria-label="Learn topics" className="ll-topics">
+    {topics.map(({ href, label, Icon }) => (
+      <a key={href} href={href} aria-current={href === path ? 'page' : href === current.href ? 'location' : undefined}>
+        <Icon size={18} aria-hidden="true" />
+        <span>{label}</span>
+        <ChevronRight size={16} aria-hidden="true" />
+      </a>
+    ))}
+  </nav>
+
+  return <div className="ll-panel">
+    {snapshot ? links : (
+      <CalendarOptionsPanel title="Topics" traditionName={current.label} tabletInitiallyOpen={false}>
+        {links}
+      </CalendarOptionsPanel>
+    )}
+  </div>
+}
+
 const months = Array.from({ length: 12 }, (_, i) => new Date(2027, i, 1).toLocaleString('en-IN', { month: 'long' }))
 const categories = [...new Set(articles.flatMap(a => a.categories))]
 const formatDate = (key, long) => pickerDateFromKey(key).toLocaleDateString('en-IN', {
@@ -90,11 +117,7 @@ export default function LearnLibrary({ path, today, location, snapshot = false, 
   return <div className="learn-library wide-app-page mx-auto">
     <div className="ll-title">Learn</div>
     <div className="ll-layout">
-      <nav aria-label="Learn topics">
-        <a href="/learn" aria-current={basics ? 'page' : undefined}><BookOpen size={18} />Panchang basics<ChevronRight size={16} /></a>
-        <a href={directory} aria-current={!basics ? 'location' : undefined}><Sun size={18} />Festivals and events<ChevronRight size={16} /></a>
-      </nav>
-      <div className="ll-content">
+      <LearnTopics path={path} snapshot={snapshot} />      <div className="ll-content">
         {basics ? children : path === directory
           ? <FestivalList events={events} city={city} today={today} snapshot={snapshot} />
           : <Story article={events[0]} city={city} today={today} snapshot={snapshot} />}

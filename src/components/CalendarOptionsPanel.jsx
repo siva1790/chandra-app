@@ -6,13 +6,13 @@ import Disclosure from './ui/Disclosure.jsx'
 const TABLET = '(min-width: 600px)'
 const DESKTOP = '(min-width: 900px)'
 
-export default function CalendarOptionsPanel({ title, traditionName, children }) {
+export default function CalendarOptionsPanel({ title, traditionName, tabletInitiallyOpen = true, children }) {
   const contentId = useId()
   const toggleRef = useRef(null)
   const tablet = useMediaQuery(TABLET)
   const desktop = useMediaQuery(DESKTOP)
   const layout = desktop ? 'desktop' : tablet ? 'tablet' : 'mobile'
-  const [expanded, setExpanded] = useState({ tablet: true, mobile: false })
+  const [expanded, setExpanded] = useState({ tablet: tabletInitiallyOpen, mobile: false })
   const open = layout === 'desktop' || expanded[layout]
 
   function handleEscape(event) {
