@@ -6,6 +6,7 @@ import { getNakshatraForDate, getSunriseForDate, getSunsetForDate } from './moon
 import { getPanchaAngaAtSunrise } from './panchangAnga.js'
 import { getLunarMonthLabels } from './panchangCalculations.js'
 import { CALENDAR_TRADITIONS, getRegionalFestivals, getRegionalMonth } from './regionalCalendar.js'
+import { getTamilSolarDate } from './tamilSolarCalendar.js'
 
 const MINUTE = 60_000
 const EKADASHI_NAMES = {
@@ -96,7 +97,14 @@ function getObservances(day, snapshot, location, tradition) {
         ? (paksha === 'Shukla' ? 'Padmini' : 'Parama')
         : EKADASHI_NAMES[masa]?.[paksha === 'Shukla' ? 0 : 1]
       const label = tradition === 'tamil' ? 'Ekadasi' : 'Ekadashi'
-      add('ekadashi', variant ? `${variant} ${label}` : label, 'Smarta fasting day dedicated to Lord Vishnu')
+      const lunarName = variant ? `${variant} ${label}` : label
+      // Dhanur (Margazhi) can overlap either Mokshada or Pausha Putrada.
+      if (paksha === 'Shukla' && getTamilSolarDate(day, location)?.month === 'Margazhi') {
+        add('ekadashi', `Vaikunta ${label} (${lunarName})`,
+          'Shukla Ekadashi of Dhanur Masa (Margazhi), dedicated to Lord Vishnu', { annual: true })
+      } else {
+        add('ekadashi', lunarName, 'Smarta fasting day dedicated to Lord Vishnu')
+      }
     }
   }
 

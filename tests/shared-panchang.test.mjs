@@ -162,6 +162,27 @@ test('a festival and sunset-based Pradosh both appear when sunrise is Dwadashi',
   assert.ok(!getCalendarEvents(pickerDateFromKey('2029-11-03'), city).some(event => event.id === 'pradosh'))
 })
 
+test('Vaikunta Ekadashi follows Margazhi across lunar names and Gregorian years', () => {
+  for (const calendarTradition of ['', 'tamil', 'telugu', 'ujjain']) {
+    const city = { lat: 12.9716, lon: 77.5946, calendarTradition }
+    const label = calendarTradition === 'tamil' ? 'Ekadasi' : 'Ekadashi'
+    for (const [key, variant, annual] of [
+      ['2026-12-20', 'Mokshada', true],
+      ['2027-01-03', 'Saphala', false],
+      ['2028-01-08', 'Pausha Putrada', true],
+      ['2028-12-27', 'Pausha Putrada', true],
+      ['2029-12-16', 'Mokshada', true],
+      ['2030-01-15', 'Pausha Putrada', false],
+    ]) {
+      const events = getCalendarEvents(pickerDateFromKey(key), city).filter(e => e.id === 'ekadashi')
+      assert.equal(events.length, 1, key)
+      const lunar = `${variant} ${label}`
+      assert.equal(events[0].name, annual ? `Vaikunta ${label} (${lunar})` : lunar, key)
+      assert.deepEqual(events[0].filters, annual ? ['ekadashi', 'festival'] : ['ekadashi'], key)
+    }
+  }
+})
+
 test('Smarta Ekadashi handles repeated, skipped and Adhik Masa tithis', () => {
   const city = { lat: 13.6288, lon: 79.4192, calendarTradition: 'telugu' }
   const cases = [
