@@ -84,3 +84,18 @@ test('Bengaluru Learn dates span skipped years and distinguish both days of Holi
   assert.deepEqual(dates('holi'), ['2027-03-22'])
   assert.ok(dates('holi', '2027-03-23')[0].startsWith('2028-'))
 })
+
+test('Every Learn article cites only Indian government websites', () => {
+  for (const { slug, sources } of articles) {
+    assert.ok(sources.length, slug)
+    const page = readFileSync('dist/learn/' + slug + '/index.html', 'utf8')
+    const list = page.split('Sources and further reading</h2>')[1].split('</ul>')[0]
+    const links = [...list.matchAll(/href="([^"]+)"/g)].map(match => match[1].replaceAll('&amp;', '&'))
+    assert.deepEqual(links, sources.map(([, href]) => href), slug)
+    for (const [, href] of sources) {
+      const url = new URL(href)
+      assert.equal(url.protocol, 'https:', href)
+      assert.ok(url.hostname.endsWith('.gov.in'), href)
+    }
+  }
+})
