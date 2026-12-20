@@ -7,7 +7,12 @@
 .city-page .city-navigation-link { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 4px 12px; border-radius: var(--radius-control); color: var(--text-secondary); font-size: var(--type-meta-size); white-space: nowrap; }
 .city-page .city-navigation-active { background: rgb(221 187 106 / 10%); color: var(--gold); }
 .city-page .city-footer-brand { display: none; }
-.city-page .city-bottom-navigation .city-navigation-link { flex: 1; min-width: 0; padding-inline: 4px; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+.city-page .city-bottom-navigation .city-navigation-link { flex: 1; min-width: 0; padding-inline: min(4px, max(0px, 10vw - 32px)); white-space: normal; overflow-wrap: anywhere; text-align: center; }
+
+@media (min-width: 768px) and (max-width: 899px) {
+  .city-page .city-header .city-header-content { gap: 8px; padding-inline: 16px; }
+  .city-page .city-header .city-top-navigation .city-navigation-link { padding-inline: 7px; }
+}
 
 /* Tablet: two columns with compact top navigation. */
 @media (min-width: 768px) {

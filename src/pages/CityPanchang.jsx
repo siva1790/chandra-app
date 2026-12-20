@@ -33,6 +33,9 @@ function CityNavigation({ position }) {
     ].filter(([, label]) => ENABLE_SETTINGS || label !== 'Settings').map(([href, label, Icon]) => <a key={label} href={href} aria-current={label === 'Panchang' ? 'page' : undefined} className={`city-navigation-link ${label === 'Panchang' ? 'city-navigation-active' : ''}`}>
       <Icon size={22} strokeWidth={1.75} aria-hidden="true" /><span>{label}</span>
     </a>)}
+    {position === 'top'
+      ? <a href="/learn" className="city-navigation-link"><BookOpen size={22} strokeWidth={1.75} aria-hidden="true" /><span>Learn</span></a>
+      : <HeaderMenu bottom />}
   </nav>
 }
 

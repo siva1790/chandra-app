@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { CalendarDays, Clock, Settings } from 'lucide-react'
+import { BookOpen, CalendarDays, Clock, Settings } from 'lucide-react'
 import PanchangIcon from '../components/PanchangIcon.jsx'
 import EventsIcon from '../components/EventsIcon.jsx'
 import HeaderMenu from '../components/HeaderMenu.jsx'
@@ -18,6 +18,9 @@ const links = [['/panchang', 'Panchang', PanchangIcon], ['/calendar', 'Calendar'
 const PublicNavigation = ({ position }) => (
   <nav aria-label="Main navigation" className={`learn-public-navigation learn-public-navigation-${position}`}>
     {links.map(([href, label, Icon]) => <a key={label} href={href} className="min-h-[44px] rounded-control text-chandra-text-secondary hover:bg-chandra-bg-elevated hover:text-chandra-text-primary"><Icon size={18} strokeWidth={1.75} aria-hidden="true" /><span>{label}</span></a>)}
+    {position === 'top'
+      ? <a href="/learn" aria-current="location" className="min-h-[44px] rounded-control bg-chandra-gold/10 text-chandra-gold"><BookOpen size={18} strokeWidth={1.75} aria-hidden="true" /><span>Learn</span></a>
+      : <HeaderMenu bottom />}
   </nav>
 )
 

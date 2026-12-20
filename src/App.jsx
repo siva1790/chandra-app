@@ -17,7 +17,7 @@ import { indianDateKey, indianDayFromPicker, pickerDateFromKey } from './civilDa
 import PanchangIcon from './components/PanchangIcon.jsx'
 import EventsIcon from './components/EventsIcon.jsx'
 import HeaderMenu from './components/HeaderMenu.jsx'
-import { Bell, Calendar as CalendarIcon, Clock, Settings as SettingsIcon } from 'lucide-react'
+import { Bell, BookOpen, Calendar as CalendarIcon, Clock, Settings as SettingsIcon } from 'lucide-react'
 
 const Muhurat = lazy(() => import('./pages/Muhurat'))
 
@@ -240,6 +240,10 @@ function App() {
               <span>{label}</span>
             </a>
           ))}
+          <a href="/learn" aria-current={screen === 'learn' ? 'page' : undefined}>
+            <BookOpen size={16} strokeWidth={1.75} aria-hidden="true" />
+            <span>Learn</span>
+          </a>
         </nav>
 
         {/* Bell icon — right (hidden until ENABLE_SUBSCRIPTIONS = true) */}
@@ -322,6 +326,7 @@ function App() {
             <span className="text-xs">{label}</span>
           </a>
         ))}
+        <HeaderMenu bottom onLearn={navigateToLearn} />
       </nav>
 
       {/* ── Subscribe / Details Bottom Sheet ── */}

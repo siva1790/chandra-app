@@ -1,4 +1,14 @@
 .chandra-header-menu { position: relative; flex-shrink: 0; }
+@media (width < 768px) {
+  .chandra-menu-top { display: none; }
+}
+.chandra-menu-bottom { align-self: center; }
+.chandra-menu-bottom .chandra-overflow-menu {
+  top: auto;
+  bottom: calc(100% + 12px);
+  max-height: calc(100dvh - 100px);
+  overflow-y: auto;
+}
 .chandra-more-button,.chandra-about-close { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; min-width: 44px; border-radius: var(--radius-icon); color: var(--text-secondary); }
 .chandra-more-button:hover,.chandra-more-button[aria-expanded="true"],.chandra-about-close:hover { background: var(--bg-elevated); color: var(--text-primary); }
 .chandra-overflow-menu { position: absolute; right: 0; top: calc(100% + 10px); width: 216px; max-width: calc(100vw - 32px); padding: 6px; border: 1px solid var(--border-default); border-radius: var(--radius-inset); background: var(--bg-surface); box-shadow: 0 8px 24px var(--bg-overlay); }
