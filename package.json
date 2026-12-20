@@ -13,7 +13,8 @@
     "check:radii": "node scripts/check-radii.mjs",
     "check:typography": "node scripts/check-typography.mjs",
     "preview": "vite preview",
-    "prebuild": "npm run check:radii && npm run check:typography && node scripts/prepare-city-pages.mjs",
+    "check:calendar-pdfs": "node scripts/check-calendar-pdfs.mjs",
+    "prebuild": "npm run check:calendar-pdfs && npm run check:radii && npm run check:typography && node scripts/prepare-city-pages.mjs",
     "predev": "node scripts/prepare-city-pages.mjs"
   },
   "dependencies": {
