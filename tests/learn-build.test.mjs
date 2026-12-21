@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { LEARN_PATHS, getAppScreen } from '../src/appRoutes.js'
-import { learnDates } from '../src/learnDates.js'
+import { learnDates, learnFestivalYears } from '../src/learnDates.js'
 import articles from '../src/learnArticles.json' with { type: 'json' }
 import { readFile } from 'node:fs/promises'
 import { LEARN_PATH, isPublicLearnPath } from '../src/publicLearn.js'
@@ -97,5 +97,20 @@ test('Every Learn article cites only Indian government websites', () => {
       assert.equal(url.protocol, 'https:', href)
       assert.ok(url.hostname.endsWith('.gov.in'), href)
     }
+  }
+})
+
+test('Learn shows both following calendar years immediately before sources', () => {
+  const city = { lat: 12.9716, lon: 77.5946 }
+  assert.deepEqual(learnFestivalYears('holika-dahan', '2026-12-21', city), [
+    { year: 2027, dates: ['2027-03-21'] },
+    { year: 2028, dates: ['2028-03-10'] },
+  ])
+  assert.deepEqual(learnFestivalYears('vaikunta-ekadashi', '2026-12-21', city)[0].dates, [])
+  assert.equal(learnFestivalYears('holi', '2027-01-01', city)[0].dates[0], '2028-03-11')
+  for (const { slug } of articles) {
+    const html = readFileSync('dist/learn/' + slug + '/index.html', 'utf8')
+    const section = html.split('class="ll-year-dates">')[1].split('<h2>Sources and further reading')[0]
+    assert.equal(section.match(/<strong>/g)?.length, 2, slug)
   }
 })

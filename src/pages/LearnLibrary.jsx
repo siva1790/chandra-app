@@ -2,7 +2,7 @@ import CalendarOptionsPanel from '../components/CalendarOptionsPanel.jsx'
 import { useMemo, useState } from 'react'
 import { ArrowLeft, ArrowUpRight, BookOpen, CalendarDays, ChevronDown, ChevronRight, MapPin, Search, Share2, Sun } from 'lucide-react'
 import { pickerDateFromKey } from '../civilDate.js'
-import { learnDates } from '../learnDates.js'
+import { learnDates, learnFestivalYears } from '../learnDates.js'
 import articles from '../learnArticles.json'
 import './LearnLibrary.css'
 
@@ -70,7 +70,7 @@ function FestivalList({ events, city, today, snapshot }) {
 }
 
 function Story({ article, today, city, snapshot }) {
-  const { title, slug, dates, body, sources } = article
+  const { title, slug, dates, years, body, sources } = article
   const [message, setMessage] = useState('')
   async function share() {
     const url = window.location.origin + '/learn/' + slug
@@ -99,6 +99,19 @@ function Story({ article, today, city, snapshot }) {
         </div>
         {body.map(line => line.startsWith('#') ? <h2 key={line}>{line.slice(1)}</h2> : <p key={line}>{line}</p>)}
         {related && <a href={'/learn/' + related}>Read also · {articles.find(a => a.slug === related).title}</a>}
+        <h2>Festival dates in {city}</h2>
+        <div className="ll-year-dates">
+          {years.map(({ year, dates }) => (
+            <div key={year}>
+              <strong>{title} {year}:</strong>{' '}
+              {dates.length ? dates.map((date, index) => (
+                <span key={date}>{index > 0 && ' and '}<time dateTime={date}>
+                  {pickerDateFromKey(date).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+                </time></span>
+              )) : 'No observance this year'}
+            </div>
+          ))}
+        </div>
         <h2>Sources and further reading</h2>
         <ul>{sources.map(([name,url]) => <li key={url}><a href={url}>{name}</a></li>)}</ul>
         {back}
@@ -112,12 +125,17 @@ export default function LearnLibrary({ path, today, location, snapshot = false, 
   const { city, lat, lon } = location
   const events = useMemo(() => basics ? [] : articles
     .filter(a => path === directory || path === '/learn/' + a.slug)
-    .map(a => ({ ...a, dates: learnDates(a.slug, today, { lat, lon }) }))
+    .map(a => ({
+      ...a,
+      dates: learnDates(a.slug, today, { lat, lon }),
+      years: path === directory ? undefined : learnFestivalYears(a.slug, today, { lat, lon }),
+    }))
     .sort((a,b) => (a.dates[0] ?? 'z').localeCompare(b.dates[0] ?? 'z')), [basics, path, today, lat, lon])
   return <div className="learn-library wide-app-page mx-auto">
     <div className="ll-title">Learn</div>
     <div className="ll-layout">
-      <LearnTopics path={path} snapshot={snapshot} />      <div className="ll-content">
+      <LearnTopics path={path} snapshot={snapshot} />
+      <div className="ll-content">
         {basics ? children : path === directory
           ? <FestivalList events={events} city={city} today={today} snapshot={snapshot} />
           : <Story article={events[0]} city={city} today={today} snapshot={snapshot} />}

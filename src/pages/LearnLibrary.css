@@ -42,7 +42,9 @@
 .ll-cards p, .ll-dates small, .ll-content article p { color: var(--text-secondary); }
 .ll-content > article { margin-top: 16px; }
 .ll-content > article > div { max-width: 740px; padding: 24px; margin: auto; }
-.ll-dates { border-left: 3px solid var(--gold); padding-left: 16px; margin-bottom: 24px; }
+.ll-year-dates { display: grid; gap: var(--space-sm); }
+.ll-year-dates time { color: var(--gold); }
+.ll-dates, .ll-year-dates { border-left: 3px solid var(--gold); padding-left: 16px; margin-bottom: 24px; }
 .ll-dates time { margin-bottom: 4px; font-weight: 600; }
 .ll-content article p { font-size: var(--type-reading-size); line-height: 1.75; margin-bottom: 16px; }
 .ll-content article h2 { margin: 28px 0 10px; font-size: var(--type-card-size); font-weight: 700; }
