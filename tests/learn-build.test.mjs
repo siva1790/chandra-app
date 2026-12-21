@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { LEARN_PATHS, getAppScreen } from '../src/appRoutes.js'
+import { LEARN_PATHS, getAppScreen, festivalArticlePath } from '../src/appRoutes.js'
 import { learnDates, learnFestivalYears } from '../src/learnDates.js'
 import articles from '../src/learnArticles.json' with { type: 'json' }
 import { readFile } from 'node:fs/promises'
@@ -112,5 +112,14 @@ test('Learn shows both following calendar years immediately before sources', () 
     const html = readFileSync('dist/learn/' + slug + '/index.html', 'utf8')
     const section = html.split('class="ll-year-dates">')[1].split('<h2>Sources and further reading')[0]
     assert.equal(section.match(/<strong>/g)?.length, 2, slug)
+  }
+})
+
+test('Festival links use event IDs and distinguish related observances', () => {
+  const ids = ['makar-sankranti-pongal', 'maha-shivaratri', 'holika-dahan', 'holi', 'buddha-purnima', 'diwali-deepavali', 'ekadashi']
+  const paths = ids.map(id => festivalArticlePath({ id, type: 'major' }))
+  assert.deepEqual(paths.sort(), articles.map(a => '/learn/' + a.slug).sort())
+  for (const id of ['masik-shivaratri', 'dev-diwali-kartik-purnima', 'purnima', 'ekadashi']) {
+    assert.equal(festivalArticlePath({ id, type: 'observance' }), undefined)
   }
 })

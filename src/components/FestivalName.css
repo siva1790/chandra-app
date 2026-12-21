@@ -1,0 +1,15 @@
+.festival-article-link {
+  position: relative;
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.festival-article-link:hover { color: var(--text-primary); }
+.festival-date-row { position: relative; }
+.festival-date-row > button { text-align: start; align-self: stretch; }
+.festival-date-row > button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}

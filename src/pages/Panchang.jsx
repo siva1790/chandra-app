@@ -1,3 +1,4 @@
+import FestivalName from '../components/FestivalName.jsx'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { eclipseTypeLabel, lunarTotalityLabel } from '../eclipseUtils'
 import DateStrip from '../components/DateStrip'
@@ -156,7 +157,7 @@ const Panchang = ({ active, location, initialDate, todayKey, eventTarget, onDate
             <h2 id="panchang-highlight-heading"><Sparkles size={16} aria-hidden="true" />Day's highlight</h2>
             {traditionLabel && <p className="mt-1 text-support text-chandra-text-secondary">{traditionLabel}</p>}
             <div className="panchang-highlight-content">
-              {festivals.map(festival => <div key={festival.key} id={festival.key} tabIndex={-1} data-calendar-event className="panchang-festival-description"><h3>{festival.name}</h3>{festival.description && <p>{festival.description}</p>}</div>)}
+              {festivals.map(festival => <div key={festival.key} id={festival.key} tabIndex={-1} data-calendar-event className="panchang-festival-description"><h3><FestivalName event={festival} /></h3>{festival.description && <p>{festival.description}</p>}</div>)}
 
           {/* Eclipse and observance details share the day's highlight. */}
           {eclipse && (

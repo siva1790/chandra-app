@@ -52,7 +52,7 @@ export function getCityPanchang(slug, dateKey = indianDateKey()) {
     rahuEnd: rahuEnd.toISOString(),
     festivals: getFestivalsForDate(start, {
       lat, lon, calendarSystem: 'Amavasyant', utcOffsetMinutes: INDIA_OFFSET_MINUTES,
-    }).map(({ name, description, type }) => ({ name, description, type })),
+    }).map(({ id, name, description, type }) => ({ id, name, description, type })),
   }
 }
 

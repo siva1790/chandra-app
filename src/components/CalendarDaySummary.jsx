@@ -1,3 +1,4 @@
+import FestivalName from '../components/FestivalName.jsx'
 import { useId, useLayoutEffect, useMemo, useRef } from 'react'
 import { Calendar as CalendarIcon, Clock, Star } from 'lucide-react'
 import { DAY_MS, INDIA_OFFSET_MINUTES, indianDateKey, indianDayFromPicker } from '../civilDate.js'
@@ -84,7 +85,7 @@ export default function CalendarDaySummary({ day, settings, triggerRef, onClose,
               {day.festivals.map(f => (
                 <div key={f.key} className="flex items-center gap-2 rounded-card border border-chandra-success/30 bg-chandra-success/15 px-3 py-2">
                   {f.emoji && <span className="text-lg" aria-hidden="true">{f.emoji}</span>}
-                  <p className="text-sm font-medium text-chandra-text-primary">{f.name}</p>
+                  <p className="text-sm font-medium text-chandra-text-primary"><FestivalName event={f} /></p>
                 </div>
               ))}
             </div>

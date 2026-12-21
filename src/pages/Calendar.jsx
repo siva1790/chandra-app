@@ -1,3 +1,4 @@
+import FestivalName from '../components/FestivalName.jsx'
 import { useState, useLayoutEffect, useMemo, useRef } from 'react'
 import { getTithiAtSunrise } from '../moonUtils.js'
 import { getAdditionalTithi } from '../panchangCalculations.js'
@@ -414,7 +415,7 @@ const Calendar = ({ selectedDate, todayKey, onDateChange, onSelectDate, active =
                 </dl>
                 {day.entryNames.length > 0 && (
                   <ul className="calendar-list-entries text-support" aria-label="Festivals and events">
-                    {day.entryNames.slice(0, 2).map(name => <li key={name}>{name}</li>)}
+                    {day.events.slice(0, 2).map(event => <li key={event.key}><FestivalName event={event} /></li>)}
                     {day.entryNames.length > 2 && (
                       <li>+{day.entryNames.length - 2} more</li>
                     )}

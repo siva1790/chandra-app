@@ -23,3 +23,15 @@ export function getAppScreen(pathname) {
   if (!path || path === '/index.html') return 'panchang'
   return Object.keys(APP_PATHS).find(screen => APP_PATHS[screen] === path)
 }
+
+// Match calendar IDs across regional labels. Only Vaikunta is an annual Ekadashi.
+export function festivalArticlePath({ id, type }) {
+  if (id === 'ekadashi' && type !== 'major') return
+  const slug = {
+    'makar-sankranti-pongal': 'makar-sankranti',
+    'diwali-deepavali': 'diwali',
+    ekadashi: 'vaikunta-ekadashi',
+  }[id] ?? id
+  const path = '/learn/' + slug
+  if (path !== '/learn/festivals' && LEARN_PATHS.includes(path)) return path
+}

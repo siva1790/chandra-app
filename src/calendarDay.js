@@ -32,7 +32,7 @@ export function getCalendarDay(date, settings, includeEvents = true) {
   const eclipse = events.find(event => event.eclipse)?.eclipse
   const entryNames = events.map(event => event.name)
   return {
-    day, date, dateKey, anga, festivals, eclipse, regionalMonth, entryNames,
+    day, date, dateKey, anga, events, festivals, eclipse, regionalMonth, entryNames,
     tithi: anga.tithi,
     tithiName: getCalendarTithiName(anga.tithi, tradition),
     phaseEmoji: getPhaseEmoji(anga.phaseAngle),

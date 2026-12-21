@@ -1,6 +1,6 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import articles from '../src/learnArticles.json' with { type: 'json' }
-import { LEARN_PATHS, APP_PATHS } from '../src/appRoutes.js'
+import { LEARN_PATHS, APP_PATHS, festivalArticlePath } from '../src/appRoutes.js'
 import { getCalendarDay } from '../src/calendarDay.js'
 import { getCalendarEvents } from '../src/calendarEvents.js'
 import { formatIndiaTime, getCityPanchang } from '../src/cityPanchang.js'
@@ -44,7 +44,13 @@ const escape = (value) => String(value).replace(/[&<>"']/g, char => ({
 })[char])
 const time = (key, label) => `<time datetime="${key}">${escape(label)}</time>`
 
-function renderPanchang(dateKey) {
+function festivalName(event) {
+  const path = festivalArticlePath(event)
+  return path ? `<a href="${path}">${escape(event.name)}</a>` : escape(event.name)
+}
+
+function renderPanchang(dateKey, settings) {
+  const events = getCalendarEvents(pickerDateFromKey(dateKey), settings)
   const day = getCityPanchang('bengaluru', dateKey)
   const values = [
     ['Tithi', `${day.tithi} · ${day.paksha}`],
@@ -58,17 +64,18 @@ function renderPanchang(dateKey) {
   ]
   return `<h2>Bengaluru · ${time(dateKey, day.dateLabel)}</h2>
     <p>Pancha Anga at local sunrise. Times are in IST.</p>
-    <dl>${values.map(([name, value]) => `<dt>${name}</dt><dd>${escape(value)}</dd>`).join('')}</dl>`
+    <dl>${values.map(([name, value]) => `<dt>${name}</dt><dd>${escape(value)}</dd>`).join('')}</dl>
+    ${events.map(festivalName).join(' · ')}`
 }
 
 function renderCalendar(days, month, settings) {
   return `<h2>${escape(month)} · Bengaluru</h2>
     <p>Amavasyant month names and Tithi at local sunrise.</p>
-    <table><thead><tr><th scope="col">Date</th><th scope="col">Hindu month</th><th scope="col">Tithi</th></tr></thead>
+    <table><thead><tr><th scope="col">Date</th><th scope="col">Hindu month</th><th scope="col">Tithi</th><th scope="col">Events</th></tr></thead>
     <tbody>${days.map(date => {
-      const { regionalMonth, tithi } = getCalendarDay(date, settings, false)
+      const { regionalMonth, tithi, events } = getCalendarDay(date, settings)
       const key = indianDateKey(indianDayFromPicker(date))
-      return `<tr><th scope="row">${time(key, date.getDate())}</th><td>${escape(regionalMonth.name ?? 'Unavailable')}</td><td>${escape(`${tithi.paksha} ${tithi.name}`)}</td></tr>`
+      return `<tr><th scope="row">${time(key, date.getDate())}</th><td>${escape(regionalMonth.name ?? 'Unavailable')}</td><td>${escape(`${tithi.paksha} ${tithi.name}`)}</td><td>${events.map(festivalName).join(' · ')}</td></tr>`
     }).join('')}</tbody></table>`
 }
 
@@ -90,7 +97,7 @@ function renderEvents(days, month, settings) {
   const entries = days.flatMap(date => getCalendarEvents(date, settings))
   return `<h2>${escape(month)} · Bengaluru</h2>
     <p>Shared festivals and observances. Dates are in IST.</p>
-    <ul>${entries.map(event => `<li>${time(event.dateKey, event.dateKey)} · ${escape(event.name)}</li>`).join('')}</ul>`
+    <ul>${entries.map(event => `<li>${time(event.dateKey, event.dateKey)} · ${festivalName(event)}</li>`).join('')}</ul>`
 }
 
 function renderMuhurat() {
@@ -136,7 +143,7 @@ export async function prerenderAppPages(dateKey, renderLearn) {
     new Date(year, monthIndex, index + 1, 12))
   const settings = { ...getPublicPanchangCity('bengaluru'), calendarSystem: 'Amavasyant', calendarTradition: null }
   const snapshots = {
-    panchang: renderPanchang(dateKey),
+    panchang: renderPanchang(dateKey, settings),
     calendar: renderCalendar(days, month, settings) + renderCalendarDownloads(),
     events: renderEvents(days, month, settings),
     muhurat: renderMuhurat(),

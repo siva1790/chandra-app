@@ -1,3 +1,4 @@
+import FestivalName from '../components/FestivalName.jsx'
 import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, BookOpen, CalendarDays, Clock, MapPin, Moon, Star, Sunrise, Sun, Settings, Sparkles } from 'lucide-react'
 import { dateFromKey, formatIndiaTime, getCityPanchang } from '../cityPanchang.js'
@@ -152,7 +153,7 @@ export default function CityPanchang({ initialData, city }) {
         <section aria-labelledby="events-heading" className="city-panel mt-4 rounded-card border border-white/10 bg-chandra-bg-surface p-4">
           <h2 id="events-heading" className="flex items-center gap-2 text-chandra-gold text-card-title"><Sparkles size={16} aria-hidden="true" /> Festivals &amp; observances</h2>
           {data.festivals.length ? <ul className="mt-3 space-y-3">{data.festivals.map(event => <li key={event.name}>
-            <h3 className="text-chandra-text-primary text-body font-semibold">{event.name}</h3>
+            <h3 className="text-chandra-text-primary text-body font-semibold"><FestivalName event={event} /></h3>
             <p className="mt-1 text-sm leading-relaxed text-chandra-text-secondary">{event.description}</p>
           </li>)}</ul> : <p className="mt-3 text-sm leading-relaxed text-chandra-text-secondary">No major festival or monthly observance is listed for this date.</p>}
           <p className="mt-3 text-support leading-relaxed text-chandra-text-secondary">Festival dates use each observance’s ritual window, which can differ from the sunrise Tithi. Regional traditions may vary.</p>

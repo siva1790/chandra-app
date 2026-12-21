@@ -1,5 +1,6 @@
+import { festivalArticlePath } from '../appRoutes.js'
 import { useMemo, useRef, useState } from 'react'
-import { ChevronRight, X } from 'lucide-react'
+import { BookOpen, ChevronRight, X } from 'lucide-react'
 import { getCalendarDay } from '../calendarDay.js'
 import { getCalendarEvents } from '../calendarEvents.js'
 import { pickerDateFromKey } from '../civilDate.js'
@@ -172,9 +173,10 @@ export default function Events({ active, todayKey, onSelectDate }) {
                 const date = pickerDateFromKey(event.dateKey)
                 const dayLabel = date.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })
                 const festival = event.filters.includes('festival')
+                const article = festivalArticlePath(event)
                 return (
-                  <li key={event.key}>
-                    <button type="button" className="events-row" data-festival={festival || undefined}
+                  <li key={event.key} className="events-card">
+                    <button type="button" className="events-row" data-festival={festival || undefined} data-article={article ? true : undefined}
                       aria-haspopup="dialog" aria-label={`${festival ? 'Festival: ' : ''}${event.name}, ${dayLabel}. Open day summary`}
                       onClick={click => openDaySummary(date, click.currentTarget)}>
                       <time dateTime={event.dateKey} className="text-support">{dayLabel}</time>
@@ -186,6 +188,11 @@ export default function Events({ active, todayKey, onSelectDate }) {
                       </span>
                       <ChevronRight size={16} strokeWidth={1.75} aria-hidden="true" />
                     </button>
+                    {article && (
+                      <a className="events-article" href={article} aria-label={`Learn about ${event.name}`} title={`Learn about ${event.name}`}>
+                        <BookOpen size={20} strokeWidth={1.75} aria-hidden="true" />
+                      </a>
+                    )}
                   </li>
                 )
               })}

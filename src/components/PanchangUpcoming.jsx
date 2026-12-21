@@ -1,3 +1,4 @@
+import FestivalName from '../components/FestivalName.jsx'
 import { useId, useMemo, useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import useMediaQuery from '../useMediaQuery.js'
@@ -59,17 +60,19 @@ export default function PanchangUpcoming({ todayKey, selectedDateKey, lat, lon, 
             <ul className="panchang-upcoming-list">
               {dates.map(({ key, day, entries }) => (
                 <li key={key}>
-                  <button type="button" className="panchang-upcoming-date rounded-control" aria-current={key === selectedDateKey ? 'date' : undefined}
-                    aria-label={fullDate.format(day) + ': ' + entries.map(event => event.name + (event.eclipse ? ' (global)' : '')).join(', ')}
-                    onClick={() => {
-                      if (!wide) setExpanded(previous => ({ ...previous, mobile: false }))
-                      onSelectDate(day, !wide)
-                    }}>
-                    <time dateTime={key}>{shortDate.format(day)}</time>
+                  <div className="panchang-upcoming-date festival-date-row rounded-control" aria-current={key === selectedDateKey ? 'date' : undefined}>
+                    <button type="button" aria-current={key === selectedDateKey ? 'date' : undefined}
+                      aria-label={fullDate.format(day) + ': ' + entries.map(event => event.name + (event.eclipse ? ' (global)' : '')).join(', ')}
+                      onClick={() => {
+                        if (!wide) setExpanded(previous => ({ ...previous, mobile: false }))
+                        onSelectDate(day, !wide)
+                      }}>
+                      <time dateTime={key}>{shortDate.format(day)}</time>
+                    </button>
                     <span>
-                      {entries.map(event => <span key={event.key}>{event.name}{event.eclipse && ' (global)'}</span>)}
+                      {entries.map(event => <span key={event.key}><FestivalName event={event} />{event.eclipse && ' (global)'}</span>)}
                     </span>
-                  </button>
+                  </div>
                 </li>
               ))}
             </ul>
