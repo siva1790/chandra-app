@@ -1,9 +1,9 @@
-import FestivalName from '../components/FestivalName.jsx'
+import '../components/FestivalName.css'
 import { useId, useMemo, useState } from 'react'
-import { ChevronDown } from 'lucide-react'
+import { BookOpen, ChevronDown } from 'lucide-react'
 import useMediaQuery from '../useMediaQuery.js'
 import Disclosure from './ui/Disclosure.jsx'
-import { APP_PATHS } from '../appRoutes.js'
+import { APP_PATHS, festivalArticlePath } from '../appRoutes.js'
 import { getCalendarEvents } from '../calendarEvents.js'
 import { DAY_MS, indianDateKey, indianDayFromPicker, pickerDateFromKey } from '../civilDate.js'
 
@@ -70,7 +70,20 @@ export default function PanchangUpcoming({ todayKey, selectedDateKey, lat, lon, 
                       <time dateTime={key}>{shortDate.format(day)}</time>
                     </button>
                     <span>
-                      {entries.map(event => <span key={event.key}><FestivalName event={event} />{event.eclipse && ' (global)'}</span>)}
+                      {entries.map(event => {
+                        const article = festivalArticlePath(event)
+                        return (
+                          <span key={event.key} className="panchang-upcoming-entry">
+                            <span>{event.name}{event.eclipse && ' (global)'}</span>
+                            {article && (
+                              <a className="panchang-upcoming-article" href={article}
+                                aria-label={`Learn about ${event.name}`} title={`Learn about ${event.name}`}>
+                                <BookOpen size={20} strokeWidth={1.75} aria-hidden="true" />
+                              </a>
+                            )}
+                          </span>
+                        )
+                      })}
                     </span>
                   </div>
                 </li>

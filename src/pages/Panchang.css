@@ -30,6 +30,19 @@
 }
 .panchang-upcoming-date time { color: var(--gold); }
 .panchang-upcoming-date > span { display: grid; gap: var(--space-xs); }
+.panchang-upcoming-entry { display: flex; align-items: center; gap: var(--space-xs); overflow-wrap: anywhere; }
+.panchang-upcoming-article {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--touch-target);
+  min-height: var(--touch-target);
+  margin-inline-start: auto;
+  border-radius: var(--radius-icon);
+  color: var(--gold);
+}
+.panchang-upcoming-article:is(:hover, :focus-visible) { background: var(--bg-surface); }
+.panchang-upcoming-date:has(.panchang-upcoming-article) { align-items: center; }
 .panchang-upcoming-toggle:hover, .panchang-upcoming-date:hover { border-color: var(--border-emphasis); background: var(--bg-elevated); }
 .panchang-upcoming-date[aria-current="date"] { border-color: var(--gold); }
 .panchang-upcoming-events { display: inline-flex; align-items: center; min-height: var(--touch-target); color: var(--focus-ring); text-decoration: underline; font-size: var(--type-support-size); }
