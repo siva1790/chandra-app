@@ -2,3 +2,15 @@
 AGENTS.md
 chandra-design-system.html
 calculation-spec.private.html
+**/AGENTS.md
+.codex/agents/
+docs/accessibility-guidelines.md
+docs/backend-guidelines.md
+docs/calculation-guidelines.md
+docs/deployment-guidelines.md
+docs/design-workflow.md
+docs/frontend-guidelines.md
+docs/issue-history.md
+docs/project-architecture.md
+docs/seo-guidelines.md
+docs/testing-guidelines.md
