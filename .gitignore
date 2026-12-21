@@ -41,3 +41,6 @@ android/*.jks
 android/*password*.txt
 android/*credentials*.txt
 dist-ssr-learn/
+
+# Private calculation reference stays on the developer machine
+calculation-spec.private.html

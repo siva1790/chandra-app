@@ -5,6 +5,17 @@ Read it at the start of every session before making any changes or answering que
 
 ---
 
+## Website design workflow
+
+Follow this sequence for **every new or revised website feature, page, component or section**, including small layout and interaction changes. Use two distinct owner approvals.
+
+1. **Show a separate mockup.** Read the [design system](chandra-design-system.html) first. Show the proposed change in page context before editing application files. Include mobile and desktop views and relevant tablet layouts. Make interactions testable when behaviour matters. Explain the primary action, expected result, important edge cases and any proposed departures from existing patterns. Identify simulated data.
+2. **Review and revise.** Invite the owner to review usability, functionality and logic. Apply feedback to the mockup and show each revision with a short description of what changed. Repeat until the owner explicitly approves the current design for development. If calculations are affected, include the proposed rule, affected outputs and dated examples in this review and obtain explicit approval of the method. This can be part of the same approval.
+3. **Record approved decisions.** After approval, add new or changed patterns and examples to the [design system](chandra-design-system.html) before using them in the app. For approved calculation changes, update the [private specification](calculation-spec.private.html) with the method and expected results. Keep unapproved proposals in the mockup. Reuse existing guidance when it already covers the design.
+4. **Implement and verify.** Develop only the approved scope. If implementation requires a material design, behaviour or calculation change, return to the mockup and review the difference first. Compare the result with the approved mockup, check responsive layouts and accessibility, run relevant regression tests and reconcile the documentation with the implementation.
+5. **Request release approval.** Give the owner a working preview link, a concise change summary, test results, any known limitations and instructions for seeing time-sensitive or uncommon states. Explicitly ask whether to publish this reviewed version. Wait for approval. Design approval alone never authorizes production. If the owner requests revisions, show the revised preview and request release approval for that version.
+6. **Publish and verify.** Follow the [deployment rules](#deployment) and applicable documentation reviews. Release only the approved changes. Check the affected live pages and interactions, then report the live links and verification results.
+
 ## What This App Is
 
 **Chandra** is an Indian Moon Tracker progressive web app (PWA) for Hindu users.
@@ -39,7 +50,7 @@ It shows daily moon phase, Tithi, Panchang, Nakshatra, moonrise/moonset times, a
 chandra-app/
 ├── src/
 │   ├── main.jsx               # React entry point, wraps app in SettingsProvider
-│   ├── App.jsx                # Root component; Panchang homepage; nav (Panchang / Calendar; Settings hidden)
+│   ├── App.jsx                # Root component; Panchang homepage; responsive navigation (see design system #navigation)
 │   ├── SettingsContext.jsx    # Global settings state (city, lat, lon, language, calendarSystem)
 │   ├── moonUtils.js           # Core astronomy helpers (tithi, nakshatra, sunrise, festivals)
 │   ├── festivals.js           # Festival rule engine (window-based tithi evaluation, Amanta/Purnimanta masa)
@@ -181,6 +192,23 @@ Note: 2029 Dhanteras was missing under strict `pradosh` window; fixed by `prados
 
 ## Deployment
 
+For website changes, complete the [website design workflow](#website-design-workflow) through release approval first. Use the deployment commands below only after the project owner has reviewed the changes and explicitly approved the live release. This applies to pushes that trigger a Vercel deployment and to production Firebase deploys.
+
+### Required calculation specification review before release
+
+Before every production push or deployment that adds, changes or removes calculation logic, compare the approved implementation with the local [Chandra Calculation Specification](calculation-spec.private.html). This includes astronomy, calendar and festival rules, observance selection, city and time boundaries, precision, Muhurat, notification calculations, Learn dates and PDF data.
+
+1. Update affected sections before release. Record source functions, inputs, formulas, time zones, boundaries, fallback and tie rules, exceptions and dated examples with city and tradition. Preserve a record of the implementation revision reviewed.
+2. Trace affected outputs through the app, public city pages, backend, Learn and downloads. Document intended or observed differences explicitly. Investigate unexpected discrepancies and report them before release. Documentation review alone never authorizes changing calculation behaviour.
+3. Run applicable regression tests, including relevant city, boundary and multi-year cases. For festival engine changes always run `npm run check:calendar-pdfs`. Review and regenerate affected files before accepting a new baseline. Report checks and unresolved limitations in the release summary.
+4. Keep the specification local and private. Verify Git ignores it and it is absent from tracked files, staged changes, build outputs and deployment assets. Never commit, upload or publish its contents. If the private file is unavailable, report the gap before release and do not substitute a public copy.
+
+### Required design system review for every live UI release
+
+Before **every production push or deployment that changes the UI**, review the approved implementation against [Chandra Design System](chandra-design-system.html). Update the affected guidance and visual examples in the same release. Cover layout, breakpoints, interactions, states, accessibility and shared tokens where relevant. Replace conflicting guidance even when the change affects only one page. If the existing guidance already fully covers the change, record what was reviewed and why no edit was needed in the release summary.
+
+Check the affected examples on mobile and desktop, including both sides of changed breakpoints. Run the applicable visual checks, `npm run check:radii` and `npm run check:typography`. Before pushing, verify that the release includes the documentation edits and any required assets. After deployment, compare the live UI with the guide and report the result. This review does not replace the owner's live-release approval.
+
 ### Platform: Vercel
 - The app is deployed on **Vercel**.
 - Vercel is connected to the **git repository** — pushing to the main branch triggers an automatic deployment.
@@ -319,7 +347,8 @@ Then deploy frontend/SW via normal git push (Vercel auto-deploys).
 - Rahu Kaal, Yamagandam, Abhijit Muhurta, and Brahma Muhurta are all calculated and displayed in `Panchang.jsx`.
 
 ### Learn Page / Terminology Guide (live)
-- `src/pages/Learn.jsx` is an in-app React learning page, not a standalone static HTML page.
+- `src/pages/LearnLibrary.jsx` provides the Topics panel, festival directory and articles. `src/pages/Learn.jsx` provides Panchang basics. Preserve the pre-rendered HTML, shareable article URLs and existing section links. See [Learn](chandra-design-system.html#learn-library) and [festival actions](chandra-design-system.html#festival-actions).
+- Keep article references on HTTPS Indian government sites under `.gov.in`. Validate the rendered source lists with `npm run test:panchang-build` after building.
 - It is reachable through hash deep links such as `#learn/pancha-anga`, `#learn/daily-timings`, `#learn/nakshatra`, `#learn/month-year`, `#learn/navagraha`, `#learn/festivals-events`, and `#learn/calendar-system`.
 - Section-level `BookOpen` icon buttons are used instead of help icons beside every term:
   - Panchang accordions: Pancha Anga, Daily Timings, Nakshatra Details, Month & Year, Planetary Positions.
@@ -327,15 +356,14 @@ Then deploy frontend/SW via normal git push (Vercel auto-deploys).
   - Settings: Calendar System.
   - Settings resources and the shared header About modal: general "Learn Panchang basics" entry.
 - The page includes collapsed reference accordions for 15 Tithi names (repeated across both Pakshas), 11 Karanas, 12 Rashis with English zodiac equivalents, 27 Nakshatras, and key monthly observances.
-- Keep `calculation-spec.private.html` private and unmodified; it can be used as source reference, but user-facing Learn content should stay narrative, concise, and app-styled.
+- Keep `calculation-spec.private.html` private. Update it when an approved change adds or revises a calculation. Use it as a source reference for Learn content, which should stay narrative, concise, and app-styled.
 
 ---
 
 ## Known Issues Fixed (History)
 
 Merged homepage (2026-11): Day View and Panchang are now one Panchang landing page.
-Main navigation is **Panchang / Calendar** (Settings hidden), including public city and Learn
-pages. Legacy `#panchang`, `#home` and `#today` links open the merged page. My Day and
+The current [navigation rules](chandra-design-system.html#navigation) apply across the app and public city and Learn pages. Legacy `#panchang`, `#home` and `#today` links open the merged page. My Day and
 Personalize are hidden; saved profiles remain untouched. `PanchangMoon.jsx` places
 the sunrise moon image, moonrise and moonset at the top of Pancha Anga with uniform
 column gaps. The separate Cosmos card, visible phase text and illumination are removed;
@@ -355,9 +383,13 @@ are in the design system. Public city/Learn URLs and sitemap entries are retaine
 | 2026-12 | The Events month-and-year picker uses a 12px caret inset on the Year dropdown. The Year field sits above the scrolling month list with clearance below the dialog header for the full focus outline. | `src/components/DatePickerSheet.jsx`, `tests/events-layout.browser.mjs` |
 | 2026-12 | Inline accordions, the city editor and sliding selection highlights use 200ms transitions. Upcoming events, responsive filters and date pickers use 300ms. Reduce Motion makes these state changes immediate. | `src/index.css`, `src/components/ui/Disclosure.jsx`, `src/components/ui/BottomSheet.jsx`, `chandra-design-system.html` |
 | 2026-12 | Panchang groups the next six distinct dates with events from today in IST across month boundaries. Selecting a date keeps the list stable. A passed date drops out and the next event date is added at the bottom. Upcoming events sits at the left on desktop, below the date navigator on smaller screens, and starts collapsed on mobile. The Panchang and Muhurat header edges align with their shared centered 1120px page shell. | `src/components/PanchangUpcoming.jsx`, `src/pages/Panchang.jsx`, `src/pages/Panchang.css`, `src/pages/Muhurat.css`, `src/pages/Calendar.css`, `chandra-design-system.html` |
+| 2026-12 | Events uses 16px from the month controls to the filters and 24px before results or the empty state. Expanded observances form a separate row and retain 8px chip gaps. Enlarged text gets a full-width month control and stacked date and event details. Events shares Calendar’s dropdown caret and date-summary spacing. | `src/pages/Events.css`, `src/pages/Calendar.css`, `src/components/DateStrip.jsx`, `src/index.css`, `tests/events-layout.browser.mjs` |
 | 2026-12 | Calendar Grid/List, Muhurat Year/List, and the three Calendar PDF option groups share the segmented-control track, selected treatment, and 44px tap targets. Calendar and PDF selects use a 12px caret inset. Calendar results align with the header, and PDF option rows stack at enlarged text sizes. The Interactive Controls design system section documents action, field, and selection patterns. | `src/index.css`, `src/pages/Calendar.jsx`, `src/pages/Calendar.css`, `src/pages/Muhurat.jsx`, `src/pages/Muhurat.css`, `src/components/CalendarDownloads.jsx`, `src/components/CalendarDownloads.css`, `chandra-design-system.html` |
 | 2026-12 | Calendar uses 16px between the month bar and toolbar, 24px before Grid or List results, 8px inside List date groups, and 32px before the PDF section. Calendar uses List when the seven-column Grid cannot fit readable 44px date targets, retaining the preferred view and keyboard focus on resize. The Calendar date summary uses 24px between groups. | `src/pages/Calendar.jsx`, `src/pages/Calendar.css`, `src/components/CalendarDaySummary.jsx`, `src/components/CalendarDownloads.css`, `tests/calendar-layout.browser.mjs` |
 | 2026-12 | Panchang uses 24px from the date strip to the first content group, 32px between major groups, 16px between cards and 24px between desktop columns. At enlarged text sizes the city selector can move onto its own row. Today stays aligned with the date and day arrows, with a compact date label when space is tight. Accordion headings and icon actions retain 44px tap targets. | `src/pages/Panchang.jsx`, `src/pages/Panchang.css`, `src/components/DateStrip.jsx` |
+| 2026-12 | Muhurat Year and List use 32px between stacked Filters and results, 24px between desktop columns, and 24px between the results summary and the first card or row. Date details use 8px between timings and source, 16px between ceremonies and 24px before closing guidance. The responsive calendar keeps full date tap targets. | `src/pages/Muhurat.css` |
+| 2026-12 | Muhurat uses the primary white title color and an underlined, borderless Clear dates button with a 44px tap target. The date controls and Clear dates form one group, with 8px inside filter groups and 24px between groups. Mobile navigation uses the same 4px tab gap as desktop across the app, public city pages and public Learn. | `src/pages/Muhurat.jsx`, `src/pages/Muhurat.css`, `src/pages/Calendar.css`, `src/pages/CityPanchang.css`, `src/pages/PublicLearn.css` |
+| 2026-12 | Muhurat dropdown carets share a 12px right inset, and the fields fit long city and calendar names from compact mobile to wide desktop. Filters show Date range, Calendar type, and Occasion type in that order, with a single active Tamil Solar option. Apply filters sits below Occasion type and accepts an empty date range. Date fields, the Year/List toolbar, and highlighted calendar dates use consistent spacing. Verified in Chrome at 22 viewport sizes. | `src/pages/Muhurat.jsx`, `src/pages/Muhurat.css`, `tests/muhurat.browser.mjs` |
 | 2026-12 | Calendar and Events use the same dark loading screen as Panchang. Their monthly snapshots and Calendar PDF links remain available with JavaScript disabled. | `scripts/prerender-app-pages.mjs`, `tests/bengaluru-build.test.mjs` |
 | 2026-12 | The homepage and `/panchang` display Chandra’s dark background until React mounts. The build-time Panchang snapshot remains available when JavaScript is disabled. | `index.html`, `scripts/prerender-app-pages.mjs`, `tests/bengaluru-build.test.mjs` |
 | 2026-11 | Events adds one Gregorian month of festivals, vrats and eclipses. Calendar, its date summary and Panchang highlights use the same display-tradition records. Festival and vrat entries can share a date, local sunset determines Pradosh, and Smarta Ekadashi accounts for skipped or repeated tithis. | `src/calendarEvents.js`, `src/pages/Events.jsx`, `src/pages/Calendar.jsx`, `src/pages/Panchang.jsx`, `tests/shared-panchang.test.mjs` |
@@ -439,19 +471,20 @@ are in the design system. Public city/Learn URLs and sitemap entries are retaine
 | 2026-05 | Restored Day View message and Calendar picker changes that were present locally but not yet deployed — removed the Instagram Story action from today's message sheet; DatePickerSheet month/year jump picker now shows a 12-month grid plus year choices; Calendar date picker selections now open the existing day detail bottom sheet instead of only changing the viewed month. | `src/components/TodayMessageModal.jsx`, `src/components/DatePickerSheet.jsx`, `src/components/DateStrip.jsx`, `src/pages/Calendar.jsx` |
 | 2026-05 | Forced a Vite asset URL bump (`-r2` output suffix) after the service worker kept serving an older cached JS file at the same `/assets/index-D_MdjkXA.js` URL, which made recently restored UI changes appear to disappear for existing users. | `vite.config.js` |
 | 2026-05 | Panchang terminology learning guide shipped live — added `Learn.jsx` with narrative explanations, local visual explainers, floating scroll-to-top button, hash deep links (`#learn/<section>`), and collapsed reference accordions for Tithis, Karanas, Rashis, Nakshatras, and monthly observances; added section-level `BookOpen` entry points in Panchang, Calendar Events, and Settings Calendar System/About. | `src/pages/Learn.jsx`, `src/App.jsx`, `src/pages/Panchang.jsx`, `src/pages/Calendar.jsx`, `src/pages/Settings.jsx` |
-
+| 2026-06 | Home moonset pairing fixed — Day View now shows the selected civil day's moonrise and the moonset that follows that moonrise event, so evening rises can correctly show next-morning moonset (e.g. Bengaluru Jun 2 2026 moonrise 8:33 PM, moonset Jun 3 8:02 AM). | `src/pages/Home.jsx` |
 | 2026-11 | Bengaluru public page — `/panchang/bengaluru` has prerendered dated HTML, unique metadata, sunrise-based Pancha Anga, explicit IST calculations and browser date refresh. Saved app settings are preserved. Added Vercel/Vite route mapping and a separate service-worker navigation handler. Static HTML refreshes on build only; see `docs/bengaluru-pilot.md` for snapshot freshness and rollout notes. Deployment uses Vercel via main. | `src/pages/BengaluruPanchang.jsx`, `src/bengaluruPanchang.js`, `src/civilDate.js`, `src/panchangAnga.js`, `scripts/prerender-panchang.mjs`, `vite.config.js`, `vercel.json`, `src/sw.js` |
 | 2026-11 | Bengaluru pilot review adjustment — Today is disabled when the selected date is the current IST date and enabled for other dates; the bottom homepage link now reads “Go to homepage”. | `src/pages/BengaluruPanchang.jsx` |
+
 | 2026-11 | Expanded public city Panchang pages to Chennai, Pune, Hyderabad and Bhopal using shared `CityPanchang` UI and calculations. The rollout registry reuses existing city coordinates; Vite/Vercel routing, per-city HTML, cross-city links, sitemap and robots are generated for the five enabled cities. Existing saved settings and Today behavior are preserved. Mumbai, Delhi and Kolkata remain deferred. | `src/publicPanchangCities.js`, `src/cityPanchang.js`, `src/pages/CityPanchang.jsx`, `scripts/prepare-city-pages.mjs`, `scripts/prerender-panchang.mjs`, `vercel.json`, `src/sw.js` |
+
 | 2026-11 | Added Patna, Delhi, Kolkata and Mumbai to the shared public-city registry (nine city pages total). Per-city HTML, sitemap, redirects and navigation are generated from the registry; visitors load one city page with shared assets and calculate only that city. | `src/publicPanchangCities.js`, `scripts/prepare-city-pages.mjs`, `vercel.json` |
+
 | 2026-11 | Sorted Panchang by city links alphabetically through the shared registry and removed extra spacing between wrapped rows in `CityPageLinks`. Applies to the homepage, Settings and all public city pages; 44px touch targets are preserved. | `src/publicPanchangCities.js`, `src/components/CityPageLinks.jsx` |
+
 | 2026-11 | Applied approved responsive design to all public city pages: mobile single column/bottom navigation below 768px; tablet two columns/compact top navigation at 768px; desktop spacing at 1024px with 1000px maximum container. Festivals and city links form a second row, with about/homepage CTA below. CSS is scoped to city pages; app layout and calculations are preserved. | `src/pages/CityPanchang.jsx`, `src/pages/CityPanchang.css` |
-
 | 2026-11 | Applied approved responsive Calendar layout: calendar and monthly events side by side from 768px, top navigation on tablet/desktop, mobile view switch and bottom navigation, centred desktop dialogs, and month/year label centred between navigation arrows. | `src/pages/Calendar.jsx`, `src/pages/Calendar.css`, `src/components/DateStrip.jsx`, `src/App.jsx` |
-
 | 2026-11 | Applied approved responsive Day View: full-width My Day, Cosmos and Panchanga in two columns from 768px, shared desktop navigation, centred date bar, single-column mobile layout, larger desktop moon and wrapping Panchanga values. Sunrise calculations, moon renderer and personalization are preserved. | `src/pages/Home.jsx`, `src/pages/Home.css`, `src/pages/Calendar.css`, `src/components/DateStrip.jsx`, `src/App.jsx` |
 | 2026-11 | Applied approved responsive Panchang: Pancha Anga matches the combined height of Daily Timings, Nakshatra Details and Month & Year in two columns from 768px; Navagraha uses three columns below. Collapse/Expand All is hidden from 1024px and retained on tablet/mobile; individual accordions, saved preferences, calculation logic and learning links are preserved. | `src/pages/Panchang.jsx`, `src/pages/Panchang.css`, `src/App.jsx` |
-
 | 2026-11 | Applied approved responsive Settings: full-width Current Settings, two-column tablet/desktop layout, matching Personal Details/Your City and Language/Calendar System heights from 768px, aligned About/Panchang by city headings, shared desktop navigation and mobile single-column layout. Profile, city, calendar and notification feature-flag logic is preserved. | `src/pages/Settings.jsx`, `src/pages/Settings.css`, `src/App.jsx` |
 
 | 2026-11 | Standardized corner radii across Day View, Calendar, Panchang, Settings, Learn, public city pages and Privacy. Shared semantic tokens use 8px icons, 12px controls/insets, 16px cards and 24px dialogs, with pills/circles for geometry. Removed breakpoint radius drift, updated components/design guide, and added build/lint policy checks and offline token caching. Approved for production deployment. | `public/radius-tokens.css`, `src/components/`, `src/pages/`, `scripts/check-radii.mjs`, `docs/corner-radius-system.md` |
@@ -481,6 +514,12 @@ are in the design system. Public city/Learn URLs and sitemap entries are retaine
 - Follow [Chandra Design System — Typography](chandra-design-system.html#typography) for approved text roles, responsive exceptions, font loading and validation. It is the single reference; `public/typography-tokens.css` implements the sizes.
 - Run `npm run check:typography` and the documented responsive visual review whenever typography or page design changes. The source guard runs before builds/lint; it does not replace a rendered review.
 
+## Interaction and Motion Policy
+
+- **Before implementing any new or changed interactive component**, review [Interaction & Motion Guidelines](chandra-design-system.html#motion). Reuse the closest shared primitive, interaction pattern, duration and easing tokens from `src/index.css`. Do not introduce component-specific timing values or easing curves.
+- **For new interactions**, demonstrate the proposed behaviour and any new tokens in the separate mockup. After owner approval and before implementation, add the working demonstration, trigger, states, animated properties, direction, duration, easing, interruption, keyboard and focus behaviour, and reduced-motion fallback to the design system. Then add any approved tokens to the shared implementation.
+- Apply state and accessibility updates immediately. Respect `prefers-reduced-motion: reduce` with instant state changes. Test keyboard, touch, rapid reversal and reduced motion on mobile and desktop. Keep the examples synchronized during the [required live UI release review](#required-design-system-review-for-every-live-ui-release).
+
 ## Iconography Policy (Established 2026-05)
 
 - **Panchang identity icon:** Use `src/components/PanchangIcon.jsx` (closed book with simple upright swastika) in navigation and Panchang date actions. It matches the standard Calendar icon's 24px grid and visual bounds, inherits currentColor and the caller's existing size, and uses a 1.75 outline with a lighter 1.25 inner symbol. Timing, Yoga and birth-time icons keep their existing meaning.
@@ -504,11 +543,14 @@ are in the design system. Public city/Learn URLs and sitemap entries are retaine
 ## How Codex Should Work in This Project
 
 1. **Read this file first** at the start of every session.
-2. **Edit source files** in `src/` directly using the Edit/Write tools.
-3. **Deploy** by running the git commands above (or instructing the user to run them if the bash sandbox is unavailable).
-4. **Never revert** the waning `sin` formula in `MoonVisual.jsx` — it was a deliberate fix for a real rendering bug. **Never reintroduce a noon-override** in `Home.jsx` — it caused Day View to drift from Panchang on tithi boundary days (fixed in git `6653cb6`).
-5. **Never revert** the rule-based festival engine in `festivals.js` to simple masa+paksha+tithi matching — the window-based evaluation is required for correct dates.
-6. **Never reintroduce fixed Gregorian festival dates** — all festival logic must stay rule-based and work for any year.
-7. **Never compare `getMasaForDate()` directly against Purnimant masa names for Krishna Paksha** — `getMasaForDate()` always returns Amavasyant; for Purnimant + Krishna Paksha, use `getCalendarMasaForRule()` which advances by one masa. Bypassing this causes Diwali and Vat Savitri to drift by a full lunar month.
-8. **Before changing any festival rule, verify the affected festival across 2026–2030** — the multi-year sweep has already caught a 2029 Dhanteras regression. Any new rule change should be checked for at least 5 years.
-7. **Update the "Known Issues Fixed" table** above whenever a new bug is fixed.
+2. **Follow the Chandra design system** in [chandra-design-system.html](chandra-design-system.html) when planning and implementing features. Follow the [interaction and motion policy](#interaction-and-motion-policy) for every new component. Apply the [mandatory release review](#required-design-system-review-for-every-live-ui-release) before every live UI push.
+3. **Follow the [website design workflow](#website-design-workflow)** for every new or revised website design, including changes within a single section.
+4. **Get explicit approval before editing actual project files.** Keep mockups and proposals separate. Approval to develop the reviewed design covers the corresponding implementation and documentation edits within the approved scope.
+5. **Follow the [mandatory calculation specification review](#required-calculation-specification-review-before-release)** for every approved calculation change. Update the private local reference before release and keep it out of Git and deployments.
+6. **Get separate approval before a live release.** Wait for the project owner to review the implementation and explicitly approve the production push or deployment.
+7. **Never revert** the waning `sin` formula in `MoonVisual.jsx` — it was a deliberate fix for a real rendering bug. **Never reintroduce a noon-override** in `Home.jsx` — it caused Day View to drift from Panchang on tithi boundary days (fixed in git `6653cb6`).
+8. **Never revert** the rule-based festival engine in `festivals.js` to simple masa+paksha+tithi matching — the window-based evaluation is required for correct dates.
+9. **Never reintroduce fixed Gregorian festival dates** — all festival logic must stay rule-based and work for any year.
+10. **Never compare `getMasaForDate()` directly against Purnimant masa names for Krishna Paksha** — `getMasaForDate()` always returns Amavasyant; for Purnimant + Krishna Paksha, use `getCalendarMasaForRule()` which advances by one masa. Bypassing this causes Diwali and Vat Savitri to drift by a full lunar month.
+11. **Before changing any festival rule, verify the affected festival across 2026–2030** — the multi-year sweep has already caught a 2029 Dhanteras regression. Any new rule change should be checked for at least 5 years.
+12. **Update the "Known Issues Fixed" table** above whenever a new bug is fixed.
